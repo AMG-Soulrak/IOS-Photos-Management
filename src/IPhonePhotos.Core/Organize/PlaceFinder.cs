@@ -8,7 +8,8 @@ namespace IPhonePhotos.Core.Organize;
 /// <summary>
 /// Pone nombre a unas coordenadas GPS buscando la ciudad más cercana en la lista pública de GeoNames
 /// (ciudades de más de 15.000 habitantes, licencia CC BY 4.0). Es todo local: solo se descarga el archivo de la lista, una vez.
-/// shortcut: devuelve la ciudad más cercana dentro de <see cref="MaxKm"/>, no el barrio ni el municipio exacto; para más
+/// shortcut: devuelve la ciudad más cercana dentro de <see cref="MaxKm"/>, no el barrio ni el municipio exacto (se ignoran los
+/// barrios y distritos, PPLX, para que Barcelona no salga como «Eixample»); para más
 /// detalle habría que usar la lista de 1.000 habitantes (cities1000.zip, mucho más grande).
 /// </summary>
 public sealed class PlaceFinder
@@ -17,6 +18,9 @@ public sealed class PlaceFinder
     public const string DownloadUrl = "https://download.geonames.org/export/dump/cities15000.zip";
     private const long MaxDownloadBytes = 20 * 1024 * 1024, MaxUnzippedBytes = 100 * 1024 * 1024; // el real: ≈2 MB y ≈8 MB
     private const string EntryName = "cities15000.txt";
+
+    // Columna 7 de GeoNames: PPLX = barrio o distrito de una ciudad (Eixample, Brooklyn); PPLQ/PPLW/PPLH = abandonado, destruido, histórico.
+    private static readonly HashSet<string> NotACity = new(StringComparer.Ordinal) { "PPLX", "PPLQ", "PPLW", "PPLH" };
 
     private readonly Dictionary<(int, int), List<(double Lat, double Lon, string Name)>> _grid = new();
 
@@ -31,7 +35,7 @@ public sealed class PlaceFinder
         foreach (var line in File.ReadLines(path))
         {
             var c = line.Split('\t'); // 1 = nombre, 4 = latitud, 5 = longitud
-            if (c.Length < 6 || !double.TryParse(c[4], NumberStyles.Float, CultureInfo.InvariantCulture, out var lat)
+            if (c.Length < 6 || (c.Length > 7 && NotACity.Contains(c[7])) || !double.TryParse(c[4], NumberStyles.Float, CultureInfo.InvariantCulture, out var lat)
                              || !double.TryParse(c[5], NumberStyles.Float, CultureInfo.InvariantCulture, out var lon)) continue;
             var cell = ((int)Math.Floor(lat), (int)Math.Floor(lon));
             if (!finder._grid.TryGetValue(cell, out var list)) finder._grid[cell] = list = new();

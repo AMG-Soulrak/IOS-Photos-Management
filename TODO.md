@@ -15,7 +15,7 @@ Pendiente tras la ronda de pruebas y correcciones (nov. 2026). Lo ya corregido e
 - [ ] **Copia completa** de la biblioteca real (≥ 1.000 elementos, con vídeos y Live Photos): tiempo, «X de Y · velocidad · tiempo restante» y lista «no copiados».
 - [ ] **Corte de cable** a mitad y reanudación: espera, «Continuar», nada repetido (`CompletedCopies` solo lo comprueba en simulación).
 - [ ] **iCloud optimizado** activado: ¿qué ve WPD/AFC de las fotos que solo están en iCloud? Hoy la app dice «no se pudo comprobar»; si alguna técnica da el recuento real, implementar `ICloudStateReporter` en ella.
-- [ ] **Fechas reales:** HEIC y MOV del iPhone en «Año\Mes» por fecha de captura; revisar la zona horaria de los vídeos (se lee `mvhd`, UTC → hora local).
+- [ ] **Fechas reales:** falta confirmar con HEIC y MOV reales del iPhone 13 que «Año\Mes» sale por fecha de captura (el MOV ya lee `com.apple.quicktime.creationdate` con zona antes de `mvhd`; probado solo con MOV sintético).
 - [ ] **HEIC → JPG** con y sin «Extensiones de imagen HEIF»; aviso tras copiar.
 - [ ] **IMG_E / .AAE** reales: ¿el iPhone los entrega así por WPD con «Conservar originales»?
 - [ ] **Ventanas nuevas** (no hay pruebas automáticas de interfaz): «Ayuda de conexión» (reintento cada 4 s, «Diagnóstico», Microsoft Store), panel de error con «Detalles», vista grande (zoom, F11, ← →, Esc, HEIC, memoria al cerrar), botón «ampliar» con ratón, teclado y lector de pantalla, modo oscuro.
@@ -25,7 +25,7 @@ Pendiente tras la ronda de pruebas y correcciones (nov. 2026). Lo ya corregido e
 - [ ] La guía de iOS cita rutas de Ajustes sin verificarlas en la versión de iOS del usuario.
 - [ ] En el álbum, Espacio sigue marcando la foto (no la abre) para no romper la selección con teclado; Intro y doble clic abren la vista grande.
 - [x] La fecha de captura de vídeo lee `com.apple.quicktime.creationdate` (hora del lugar, con zona) antes de `mvhd` (prueba con MOV sintético; falta confirmarlo con un MOV real del iPhone 13).
-- [ ] Commits de la v1.6 agrupados por capa (Core / ventana / miniaturas / documentación), no uno por punto.
+- [x] Commits de la v1.6 agrupados por capa: no se rehace (reescribir el historial otra vez no compensa; el historial ya se limpió una vez). Cerrado sin hacer.
 
 ## Seguridad
 
@@ -43,7 +43,7 @@ Medido con `dotnet test --filter Category=Perf` (datos sintéticos, PC de 24 hil
 - [x] **Miniaturas (v1.7):** la cuadrícula del álbum solo guarda la imagen de las miniaturas visibles y 3 filas alrededor; las demás se sueltan y se vuelven a decodificar al acercarse. «Mostrar más» añade cuadros a la colección en vez de recrearlos todos. Los cuadros (sin imagen) siguen creándose todos: WPF no trae un panel envolvente virtualizado. **Memoria no medida** (no hay prueba de interfaz).
 - [x] **Recarga tras cada operación (v1.7, medido, no se cambia):** `Album.Load` con la caché hecha tarda 12-14 ms con 1.200 fotos (frío 68-123 ms) y mover 50 fotos a un álbum 21-32 ms. Con las miniaturas soltadas fuera de la vista, recargar solo decodifica lo visible. Actualizar los datos en memoria sin releer no compensa el riesgo.
 - [ ] **Personas:** medido 43-55 ms/foto con JPEG de 12 MP sin caras (decodificar + detector, `PeoplePerfTests`). Dos analizadores con modelos propios a la vez fueron ≈1,7 veces **más lentos** (ONNX Runtime ya reparte cada análisis entre núcleos), así que no se paraleliza. El ≈0,8 s/HEIC citado antes está sin medir en esta máquina: medir con HEIC reales con caras (WIC + ArcFace) antes de tocarlo.
-- [ ] **Repetidas:** cada HEIC se decodifica varias veces; el coste depende de cuántas ráfagas haya (caras sobre los grupos).
+- [x] **Repetidas:** medido y descartado el cambio de decodificar una vez (ver «Rendimiento: Repetidas» más abajo): la apertura extra solo de cabecera es el 1-4 % del coste.
 - [x] **Renombrado de álbum (v1.7):** los cambios del manifiesto se preparan antes, se guardan en una sola transacción de LiteDB y, si fallan, la carpeta vuelve a su nombre. Un corte de luz entre renombrar la carpeta y guardar sigue pudiendo desparejarlos (la reconciliación de `FileMover` lo corrige al siguiente movimiento). La vuelta atrás no tiene prueba automática.
 
 ## Interfaz y accesibilidad
@@ -63,7 +63,7 @@ Medido con `dotnet test --filter Category=Perf` (datos sintéticos, PC de 24 hil
 - [ ] Core depende de WPF (`UseWPF`). La regla «una operación a la vez» ya vive en Core (`LibraryGate`); en la interfaz solo quedan las dos líneas que piden el turno y muestran el mensaje en el estado de cada página (9 sitios). No se ha tocado en v1.7: juntarlas solo movería esas dos líneas.
 - [x] Prueba inestable diagnosticada y arreglada: con la CPU saturada fallaba ~1 de cada 3 ejecuciones completas por una carrera de LiteDB al crear por primera vez el mapeo de `FileRecord` («Member RelativePath not found on BsonMapper»; afectaba a cualquier prueba que abriese el manifiesto). `ManifestStore` lo precalienta en un constructor estático. Tras el arreglo: 0 fallos en 16 ejecuciones con carga (antes 4 de 12 y 3 de 14). Sin prueba determinista propia: la carrera depende del reparto de hilos.
 - [x] ADR-0001 escrito (`docs/adr/`, reconstruida a posteriori) y comentario desactualizado de `CaptureDate` corregido; revisados los demás comentarios de `shortcut`/versiones: siguen siendo ciertos.
-- [ ] «Organizar por lugar»: GeoNames `cities15000` incluye distritos (Barcelona sale como «Eixample»); valorar nombres de ciudad.
+- [x] «Organizar por lugar»: se ignoran los barrios y distritos de GeoNames (código `PPLX`, y `PPLQ`/`PPLW`/`PPLH`); Barcelona ya no sale como «Eixample» (prueba con datos sintéticos; sin probar con la lista real descargada).
 
 ## Rendimiento: Repetidas (medido 2026-12-01)
 - [x] **Descartado: «decodificar una vez por archivo» en Repetidas.** `DuplicateService.Compute` abre cada archivo dos veces (una solo para leer ancho y alto, otra para decodificar a 256 px). Medido con 120 JPEG sintéticos de 4032×3024 (`DuplicatePerfTests`, `Category=Perf`, 3 ejecuciones): `Find` entero = 10,4 / 18,8 / 15,8 ms por foto (4 hilos); la apertura de solo cabecera, en serie, = 0,3 / 0,5 / 0,4 ms por foto, es decir, entre el 1 % y el 4 % del coste. Quitarla ahorraría eso como máximo y obligaría a escalar después de decodificar (más lento que `DecodePixelWidth`). No se cambió el código. **No medido:** HEIC real (aquí no hay HEIC de prueba ni se sabe cómo se comporta el códec HEIF al abrir solo la cabecera) y la segunda decodificación de `FaceAnalyzer` (solo con Personas activa y los modelos instalados).
