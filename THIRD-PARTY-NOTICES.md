@@ -39,7 +39,7 @@ Desde la v1.5 **no** se incluyen las herramientas `.exe` del paquete (`idevicein
 | iconv-2.dll | libiconv | LGPL |
 | libusb-1.0.dll, libusb0.dll | libusb | LGPL-2.1 |
 | pcre.dll, pcreposix.dll | PCRE | BSD |
-| readline.dll | GNU readline | **GPL-3** (verificar si hace falta: parece usarse solo por herramientas que ya no se incluyen) |
+| readline.dll | GNU readline | **GPL-3**. Viene en el paquete iMobileDevice-net, pero solo la importa `irecovery.exe` (no usado); **ya no se incluye** en la publicación (Directory.Build.targets) ni en el instalador. Comprobado extrayendo el ejecutable: 31 ficheros antes, 30 ahora, sin `readline.dll`. |
 | getopt.dll, pthreadVC3.dll | getopt, pthreads-win32 | Varía / LGPL |
 | vcruntime140.dll | Microsoft Visual C++ Runtime | Redistribuible de Microsoft |
 

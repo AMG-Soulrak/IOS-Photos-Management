@@ -5,7 +5,7 @@ Pendiente tras la ronda de pruebas y correcciones (nov. 2026). Lo ya corregido e
 ## Necesita decisión del propietario
 
 - [ ] **Repositorio:** `origin/main` publica ≈13.000 archivos (SDK, caché NuGet, binarios) con rutas del perfil. Decidir: reescribir el historial o publicar un repo nuevo desde `main-limpio` (107 archivos).
-- [ ] **Licencias:** pesos SCRFD/ArcFace (InsightFace) «solo investigación no comercial»: no redistribuirlos ni enlazarlos como parte del producto sin decidirlo. ImageSharp con licencia dividida (Six Labors). `readline.dll` es GPL-3. Completar la atribución de GeoNames (CC BY 4.0). Revisar con abogado la titularidad del código (art. 97.4 LPI).
+- [ ] **Licencias:** pesos SCRFD/ArcFace (InsightFace) «solo investigación no comercial»: no redistribuirlos ni enlazarlos como parte del producto sin decidirlo. ImageSharp con licencia dividida (Six Labors). `readline.dll` (GPL-3) ya no se publica (ver bandeja). Completar la atribución de GeoNames (CC BY 4.0). Revisar con abogado la titularidad del código (art. 97.4 LPI).
 - [ ] **Privacidad:** README y aviso de Personas dicen «solo en este PC»; revisar el texto con `legal-privacidad` y valorar un aviso propio para Repetidas (ahora ya no analiza caras sin consentimiento).
 - [x] **Congelación de funciones:** levantada para las Fases 1-2 (v1.6: copia, conexión, informe, fechas, JPG, ediciones). Álbumes, personas, repetidas y descartes siguen sin crecer.
 
