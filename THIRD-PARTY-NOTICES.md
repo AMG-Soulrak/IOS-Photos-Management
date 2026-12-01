@@ -11,8 +11,8 @@ Generado para la versión 1.6.0 (la v1.6 no añade dependencias: lee EXIF y Quic
 | MediaDevices | 2.0.0 | MIT | Técnica WPD. |
 | iMobileDevice-net | 1.3.17 | No leído (el `.nuspec` solo enlaza a `LICENSE.txt` del repositorio; según el proyecto, LGPL-2.1) | Envoltorio de libimobiledevice (técnica AFC). Ver nativos abajo. |
 | LiteDB | 5.0.21 | MIT (archivo `LICENSE` del paquete) | Manifiesto de reanudación. |
-| Microsoft.Data.Sqlite / .Core | 8.0.11 | MIT | Lectura de `Manifest.db` de las copias de seguridad. |
-| SQLitePCLRaw.bundle_e_sqlite3, .core, .lib.e_sqlite3, .provider.e_sqlite3 | 2.1.6 | Apache-2.0 | Incluye `e_sqlite3.dll` (SQLite, dominio público). |
+| Microsoft.Data.Sqlite / .Core | 8.0.34 | MIT | Lectura de `Manifest.db` de las copias de seguridad. |
+| SQLitePCLRaw.bundle_e_sqlite3, .core, .lib.e_sqlite3, .provider.e_sqlite3 | 2.1.14 | Apache-2.0 | Incluye `e_sqlite3.dll` (SQLite 3.54.0, dominio público). |
 | System.ServiceProcess.ServiceController | 8.0.1 | MIT | |
 | System.Diagnostics.EventLog | 8.0.1 | MIT | |
 | System.Numerics.Tensors | 10.0.8 | MIT | |
