@@ -1,4 +1,4 @@
-using IPhonePhotos.Core.Models;
+﻿using IPhonePhotos.Core.Models;
 using LiteDB;
 
 namespace IPhonePhotos.Core.Manifest;
@@ -20,6 +20,11 @@ public sealed class ManifestStore : IDisposable
     private readonly ILiteCollection<FileRecord> _files;
 
     private readonly string _root;
+
+    // LiteDB construye el mapeo de FileRecord la primera vez que se usa y no es seguro con hilos: dos aperturas a la vez
+    // fallaban a veces con «Member RelativePath not found on BsonMapper» (visto con la CPU saturada). El constructor estático
+    // se ejecuta una sola vez y antes de cualquier uso, así que el mapeo queda listo.
+    static ManifestStore() => BsonMapper.Global.ToDocument(new FileRecord());
 
     private ManifestStore(LiteDatabase db, string path, string root)
     {
