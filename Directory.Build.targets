@@ -8,6 +8,29 @@
      · los modelos ONNX de caras: su licencia (insightface) es «non-commercial research only»; cada usuario los obtiene
        aparte en %LOCALAPPDATA%\IPhonePhotos\models (ver README).
   -->
+  <!--
+    iMobileDevice-net trae binarios de macOS y Linux (idevicerestore, .dylib, .so) que esta app de Windows no usa. Windows Defender
+    borra idevicerestore de la caché de NuGet (ThreatID 2147818681) y entonces «dotnet build» falla en GenerateDepsFile con
+    FileNotFoundException. Se quitan antes de generar el .deps.json: la compilación ya no depende de esos ficheros.
+  -->
+  <Target Name="QuitarBinariosDeOtrosSistemas" BeforeTargets="GenerateBuildDependencyFile;GeneratePublishDependencyFile;_ComputeResolvedCopyLocalPublishAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="$([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.Identity)').Contains('imobiledevice-net')) And ($([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.Identity)').Contains('runtimes\osx')) Or $([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.Identity)').Contains('runtimes\linux')))" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="$([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Contains('imobiledevice-net')) And ($([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Contains('runtimes\osx')) Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Contains('runtimes\linux')))" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="QuitarBinariosDeOtrosSistemasAlCopiar" BeforeTargets="_CopyFilesMarkedCopyLocal;_ComputeResolvedCopyLocalPublishAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="$([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.Identity)').Contains('imobiledevice-net')) And ($([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.Identity)').Contains('runtimes\osx')) Or $([System.String]::Copy('%(RuntimeTargetsCopyLocalItems.Identity)').Contains('runtimes\linux')))" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="$([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Contains('imobiledevice-net')) And ($([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Contains('runtimes\osx')) Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.Identity)').Contains('runtimes\linux')))" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="QuitarNoRedistribuibles" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
