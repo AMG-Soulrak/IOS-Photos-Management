@@ -24,7 +24,7 @@ Pendiente tras la ronda de pruebas y correcciones (nov. 2026). Lo ya corregido e
 
 - [ ] La guía de iOS cita rutas de Ajustes sin verificarlas en la versión de iOS del usuario.
 - [ ] En el álbum, Espacio sigue marcando la foto (no la abre) para no romper la selección con teclado; Intro y doble clic abren la vista grande.
-- [ ] La fecha de captura de vídeo no lee `com.apple.quicktime.creationdate` (con zona horaria).
+- [x] La fecha de captura de vídeo lee `com.apple.quicktime.creationdate` (hora del lugar, con zona) antes de `mvhd` (prueba con MOV sintético; falta confirmarlo con un MOV real del iPhone 13).
 - [ ] Commits de la v1.6 agrupados por capa (Core / ventana / miniaturas / documentación), no uno por punto.
 
 ## Seguridad

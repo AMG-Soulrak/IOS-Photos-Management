@@ -1,4 +1,4 @@
-using System.Windows.Media;
+﻿using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using IPhonePhotos.Core;
 using IPhonePhotos.Core.Backends;
@@ -51,7 +51,7 @@ public class CopyV16Tests
     }
 
     /// <summary>MOV mínimo: ftyp + moov/mvhd (versión 0) con la fecha de creación dada.</summary>
-    internal static void Mov(string path, DateTime? createdUtc)
+    internal static void Mov(string path, DateTime? createdUtc, string? appleCreationDate = null)
     {
         var secs = createdUtc is { } c ? (uint)(c - new DateTime(1904, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds : 0u;
         static byte[] Be(uint v) => new[] { (byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v };
@@ -59,7 +59,20 @@ public class CopyV16Tests
         mvhdBody.AddRange(Be(secs)); mvhdBody.AddRange(Be(secs)); mvhdBody.AddRange(Be(600)); mvhdBody.AddRange(Be(0));
         mvhdBody.AddRange(new byte[80]);
         var mvhd = Be((uint)(8 + mvhdBody.Count)).Concat("mvhd"u8.ToArray()).Concat(mvhdBody).ToArray();
-        var moov = Be((uint)(8 + mvhd.Length)).Concat("moov"u8.ToArray()).Concat(mvhd).ToArray();
+        var inMoov = mvhd;
+        if (appleCreationDate is not null)
+        {
+            byte[] Atom(string t, byte[] body) => Be((uint)(8 + body.Length)).Concat(System.Text.Encoding.ASCII.GetBytes(t)).Concat(body).ToArray();
+            var key = Atom("mdta", System.Text.Encoding.ASCII.GetBytes("com.apple.quicktime.make")); // clave 1: otra, para probar el índice
+            var key2 = Atom("mdta", System.Text.Encoding.ASCII.GetBytes("com.apple.quicktime.creationdate"));
+            var keys = Atom("keys", new byte[4].Concat(Be(2)).Concat(key).Concat(key2).ToArray());
+            byte[] Item(uint idx, string v) => Atom(System.Text.Encoding.Latin1.GetString(Be(idx).ToArray()),
+                Atom("data", Be(1).Concat(Be(0)).Concat(System.Text.Encoding.ASCII.GetBytes(v)).ToArray()));
+            var ilst = Atom("ilst", Item(1, "Apple").Concat(Item(2, appleCreationDate)).ToArray());
+            var hdlr = Atom("hdlr", new byte[24]);
+            inMoov = mvhd.Concat(Atom("meta", new byte[4].Concat(hdlr).Concat(keys).Concat(ilst).ToArray())).ToArray();
+        }
+        var moov = Be((uint)(8 + inMoov.Length)).Concat("moov"u8.ToArray()).Concat(inMoov).ToArray();
         var ftyp = Be(16).Concat("ftypqt  "u8.ToArray()).Concat(new byte[4]).ToArray();
         var mdat = Be(8 + 32).Concat("mdat"u8.ToArray()).Concat(new byte[32]).ToArray();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -317,5 +330,26 @@ public class CopyV16Tests
         Assert.Null(nav.Zoom); // cada foto nueva empieza ajustada
         Assert.Equal(0, new PreviewNavigator(5, -3).Index);
         Assert.Throws<ArgumentOutOfRangeException>(() => new PreviewNavigator(0, 0));
+    }
+
+    [Fact]
+    public void Video_capture_date_prefers_the_apple_creationdate_tag_with_its_local_time_over_mvhd()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "qt-" + Guid.NewGuid().ToString("N") + ".mov");
+        try
+        {
+            // mvhd dice 2024-03-10 11:00 UTC; la etiqueta de Apple, la hora del lugar de la toma (+01:00).
+            Mov(path, new DateTime(2024, 3, 10, 11, 0, 0, DateTimeKind.Utc), "2024-03-10T12:00:00+0100");
+            Assert.Equal(new DateTime(2024, 3, 10, 12, 0, 0), CaptureDate.ReadQuickTime(path));
+
+            // Sin etiqueta: cae a mvhd (UTC a hora local del PC).
+            Mov(path, new DateTime(2024, 3, 10, 11, 0, 0, DateTimeKind.Utc));
+            Assert.Equal(new DateTime(2024, 3, 10, 11, 0, 0, DateTimeKind.Utc).ToLocalTime(), CaptureDate.ReadQuickTime(path));
+
+            // Etiqueta ilegible: también cae a mvhd, sin fallar.
+            Mov(path, new DateTime(2024, 3, 10, 11, 0, 0, DateTimeKind.Utc), "no es una fecha");
+            Assert.NotNull(CaptureDate.ReadQuickTime(path));
+        }
+        finally { File.Delete(path); }
     }
 }
