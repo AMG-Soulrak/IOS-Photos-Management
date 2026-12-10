@@ -2,7 +2,7 @@
 
 Programa personal para **Windows** que copia las fotos y vídeos de un iPhone o iPad al PC, **se puede cortar y reanudar**, comprueba lo copiado y ayuda a ordenarlo (álbumes, repetidas, descartes, personas). **Solo lee del iPhone: nunca borra ni escribe nada en él** (desde la v1.5).
 
-Versión 1.6.0 · Licencia MIT (`LICENSE`) · Avisos de terceros en `THIRD-PARTY-NOTICES.md` · Texto para el usuario final en `LEEME.txt`.
+Versión 1.7.0 · Licencia MIT (`LICENSE`) · Avisos de terceros en `THIRD-PARTY-NOTICES.md` · Texto para el usuario final en `LEEME.txt`.
 
 ## Qué hace
 
