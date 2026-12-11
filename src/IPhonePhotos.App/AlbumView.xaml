@@ -54,12 +54,22 @@
                             ToolTip="Las aparta a la carpeta «_Descartadas» (no se borran)"/>
                 </WrapPanel>
             </StackPanel>
-            <ComboBox x:Name="AlbumFilter" AutomationProperties.Name="Filtrar fotos" Grid.Column="1" VerticalAlignment="Top" Width="170" Margin="0,0,8,0" SelectedIndex="0"
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+            <ComboBox x:Name="AlbumKind" AutomationProperties.Name="Filtrar por tipo" Width="170" Margin="0,0,8,0" SelectedIndex="0"
+                      ToolTip="Filtra las fotos por tipo: con o sin lugar, capturas, Live Photos" AutomationProperties.AutomationId="AlbumKind">
+                <ComboBoxItem Content="Cualquier tipo"/>
+                <ComboBoxItem Content="Con lugar (GPS)"/>
+                <ComboBoxItem Content="Sin lugar (GPS)"/>
+                <ComboBoxItem Content="Capturas de pantalla"/>
+                <ComboBoxItem Content="Live Photos"/>
+            </ComboBox>
+            <ComboBox x:Name="AlbumFilter" AutomationProperties.Name="Filtrar fotos" Width="170" Margin="0,0,8,0" SelectedIndex="0"
                       ToolTip="Filtra las fotos según estén o no en un álbum" AutomationProperties.AutomationId="AlbumFilter">
                 <ComboBoxItem Content="Todas las fotos"/>
                 <ComboBoxItem Content="Con álbum"/>
                 <ComboBoxItem Content="Sin álbum asociado"/>
             </ComboBox>
+            </StackPanel>
             <Button x:Name="ByDateButton" Grid.Column="2" Content="Por fecha" VerticalAlignment="Top" Style="{StaticResource PrimaryButton}"
                     Click="OnByDate" AutomationProperties.AutomationId="AlbumByDate"/>
             <Button x:Name="ByPlaceButton" Grid.Column="3" Content="Por lugar" VerticalAlignment="Top" Margin="8,0,0,0"

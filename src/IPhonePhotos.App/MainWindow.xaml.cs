@@ -153,6 +153,12 @@ public partial class MainWindow : Window
 
     private async void OnDownload(object sender, RoutedEventArgs e) => await RunDownloadAsync(null);
 
+    private void OnCopyLog(object sender, RoutedEventArgs e)
+    {
+        try { Clipboard.SetText(string.Join(Environment.NewLine, _logItems)); StatusText.Text = "Registro copiado al portapapeles."; }
+        catch (System.Runtime.InteropServices.ExternalException) { StatusText.Text = "No se pudo usar el portapapeles ahora: inténtalo otra vez."; }
+    }
+
     private async void OnSmoke(object sender, RoutedEventArgs e)
     {
         if (DeviceCombo.SelectedItem is not DeviceDescriptor { Id.Length: > 0 } device) return;

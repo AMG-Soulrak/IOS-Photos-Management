@@ -24,6 +24,9 @@ public sealed class PortableSettings
 
     public bool AllowSnapshotFallback { get; set; } = true;
 
+    /// <summary>Segundo destino (espejo de la biblioteca, p. ej. un disco externo). Null: no hay.</summary>
+    public string? MirrorFolder { get; set; }
+
     /// <summary>Al conectar el iPhone, copiar solo lo nuevo sin pulsar nada (solo si ya hay una copia en la carpeta de destino).</summary>
     public bool AutoCopy { get; set; }
 

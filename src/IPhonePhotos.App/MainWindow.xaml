@@ -217,7 +217,11 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="REGISTRO" Style="{StaticResource SectionHeader}"/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Copiar registro" Style="{StaticResource TextButton}" Click="OnCopyLog"
+                        AutomationProperties.AutomationId="CopyLogButton"/>
+                <TextBlock Text="REGISTRO" Style="{StaticResource SectionHeader}"/>
+            </DockPanel>
             <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10" Height="170">
                 <ListBox x:Name="LogList" AutomationProperties.Name="Registro" FontFamily="Consolas" FontSize="12" AutomationProperties.AutomationId="LogList"/>
             </Border>

@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using IPhonePhotos.Core;
 using IPhonePhotos.Core.Organize;
 using IPhonePhotos.Core.Transfer;
 
@@ -19,6 +20,11 @@ public sealed class StartView : UserControl
     private readonly TextBlock _stats = new() { FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 4) };
     private readonly TextBlock _last = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 16) };
     private readonly StackPanel _tips = new();
+    private readonly TextBlock _mirror = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
+    private readonly Button _mirrorNow = new() { Content = "Copiar ahora al segundo destino", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _mirrorPick = new() { Content = "Elegir segundo destino…", Padding = new Thickness(14, 6, 14, 6) };
+    private string _root = "";
+    private bool _mirroring;
     public event Action? CopyRequested;
     public event Action? ReviewCapturesRequested;
 
@@ -31,7 +37,60 @@ public sealed class StartView : UserControl
         var title = new TextBlock { Text = "Inicio", FontSize = 20, FontWeight = FontWeights.SemiBold };
         AutomationProperties.SetAutomationId(_stats, "StartStats");
         var tipsTitle = new TextBlock { Text = "Sugerencias", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 24, 0, 6) };
-        Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = new StackPanel { Children = { title, _stats, _last, copy, tipsTitle, _tips } } };
+        var mirrorTitle = new TextBlock { Text = "Segundo destino (copia de seguridad)", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 24, 0, 6) };
+        AutomationProperties.SetAutomationId(_mirror, "StartMirrorStatus");
+        AutomationProperties.SetAutomationId(_mirrorNow, "StartMirrorNow");
+        AutomationProperties.SetAutomationId(_mirrorPick, "StartMirrorPick");
+        _mirrorNow.SetResourceReference(StyleProperty, "SecondaryButton");
+        _mirrorPick.SetResourceReference(StyleProperty, "SecondaryButton");
+        _mirrorNow.Click += async (_, _) => await MirrorAsync();
+        _mirrorPick.Click += (_, _) => PickMirror();
+        Content = new ScrollViewer
+        {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Content = new StackPanel { Children = { title, _stats, _last, copy, tipsTitle, _tips, mirrorTitle, _mirror,
+                new WrapPanel { Children = { _mirrorNow, _mirrorPick } } } }
+        };
+    }
+
+    /// <summary>Texto sobre el espejo: dónde está, cuándo se hizo y aviso si hace más de <see cref="StaleDays"/> días.</summary>
+    public static string MirrorText(string? mirror, DateTime now)
+    {
+        if (string.IsNullOrWhiteSpace(mirror)) return "Sin segundo destino. Tener una sola copia en este PC es el mayor riesgo: elige un disco externo.";
+        var marker = Directory.Exists(mirror) ? MirrorService.LastMirror(mirror) : null;
+        if (marker == null) return $"Segundo destino: {mirror}. Todavía no se ha copiado nada" + (Directory.Exists(mirror) ? "." : " (la carpeta no está: ¿el disco está conectado?).");
+        var when = File.GetLastWriteTime(marker);
+        var days = (int)(now - when).TotalDays;
+        return $"Segundo destino: {mirror}. Última copia: {when:d 'de' MMMM 'de' yyyy}." + (days >= StaleDays ? $" Hace más de {StaleDays} días: conviene copiar." : "");
+    }
+
+    private void PickMirror()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Segundo destino para la copia de seguridad" };
+        if (dialog.ShowDialog() != true) return;
+        var s = PortableSettings.Load();
+        s.MirrorFolder = dialog.FolderName;
+        s.Save();
+        _mirror.Text = MirrorText(s.MirrorFolder, DateTime.Now);
+    }
+
+    private async Task MirrorAsync()
+    {
+        var mirror = PortableSettings.Load().MirrorFolder;
+        if (string.IsNullOrWhiteSpace(mirror)) { PickMirror(); mirror = PortableSettings.Load().MirrorFolder; if (string.IsNullOrWhiteSpace(mirror)) return; }
+        if (_mirroring || _root == "") return;
+        _mirroring = true;
+        _mirrorNow.IsEnabled = false;
+        try
+        {
+            var progress = new Progress<(int Done, int Total)>(p => _mirror.Text = $"Copiando al segundo destino… {p.Done:N0} de {p.Total:N0}");
+            var r = await Task.Run(() => MirrorService.RunAsync(_root, mirror!, progress, CancellationToken.None));
+            _mirror.Text = r.Failed == 0
+                ? $"Copiados {r.Copied:N0} archivos ({Format.Bytes(r.Bytes)}), {r.Skipped:N0} ya estaban. Todo verificado. " + MirrorText(mirror, DateTime.Now)
+                : $"{r.Failed} archivos no se pudieron copiar: {string.Join("; ", r.Problems.Take(3))}";
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException) { _mirror.Text = "No se pudo copiar: " + ex.Message; }
+        finally { _mirroring = false; _mirrorNow.IsEnabled = true; }
     }
 
     public static string LastCopyText(string root, DateTime now)
@@ -46,11 +105,15 @@ public sealed class StartView : UserControl
 
     public void SetLibrary(string root, AlbumData data)
     {
+        _root = root;
+        _mirror.Text = MirrorText(PortableSettings.Load().MirrorFolder, DateTime.Now);
         var photos = data.Items.Count;
         var bytes = data.Items.Sum(i => i.Media.Size);
         _stats.Text = $"{photos:N0} fotos y {data.VideosAndOthers:N0} vídeos u otros archivos · {Format.Bytes(bytes)} de fotos.";
         _last.Text = LastCopyText(root, DateTime.Now);
         _tips.Children.Clear();
+        if (!File.Exists(Path.Combine(root, TransferSession.LastCopyReportName)))
+            AddTip("Primera vez: 1) comprueba la carpeta de fotos (abajo a la izquierda), 2) conecta el iPhone, desbloquéalo y pulsa «Confiar», 3) pulsa «Copiar lo nuevo del iPhone». Con «Prueba de humo» puedes ensayar con 20 archivos.", null, null);
         var captures = data.Items.Count(DiscardService.IsScreenshot);
         if (captures > 0) AddTip($"{captures:N0} posibles capturas de pantalla por revisar.", "Revisar…", () => ReviewCapturesRequested?.Invoke());
         var noPlace = data.HasPlaceNames ? data.Items.Count(i => i.Lat == null) : 0;

@@ -47,6 +47,7 @@ public partial class AlbumView : UserControl
     {
         InitializeComponent();
         AlbumFilter.SelectionChanged += (_, _) => { if (!_syncing) ShowGroups(); };
+        AlbumKind.SelectionChanged += (_, _) => { if (!_syncing) ShowGroups(); };
         _log = log;
         // Los álbumes propios viven en la barra lateral de la ventana principal, como submenú de «Álbum».
         if (AlbumsBox.Parent is Panel host) host.Children.Remove(AlbumsBox);
@@ -211,12 +212,21 @@ public partial class AlbumView : UserControl
             2 => _data.Items.Where(i => !IsInAlbum(i)).ToList(),
             _ => _data.Items
         };
+        shown = AlbumKind.SelectedIndex switch
+        {
+            1 => shown.Where(i => i.Lat != null).ToList(),
+            2 => shown.Where(i => i.Lat == null).ToList(),
+            3 => shown.Where(DiscardService.IsScreenshot).ToList(),
+            4 => shown.Where(i => i.LiveClip != null).ToList(),
+            _ => shown
+        };
         _groups = _byPlace ? Album.ByPlace(shown) : Album.ByDate(shown);
         GroupList.ItemsSource = _groups.Select(g => $"{g.Name}  ·  {g.Items.Count}").ToList();
         RefreshAlbums();
         var noGps = shown.Count(i => i.Lat == null);
         StatusText.Text = _data.Items.Count == 0
             ? "No hay fotos en esta carpeta todavía. Descárgalas con «Descargar del iPhone…» o elige otra carpeta de fotos."
+            : shown.Count == 0 && AlbumKind.SelectedIndex > 0 ? "Ninguna foto cumple el filtro de tipo."
             : shown.Count == 0
                 ? (AlbumFilter.SelectedIndex == 1 ? "Ninguna foto está en un álbum todavía: marca fotos y usa «Mover a álbum…» o arrástralas." : "Todas las fotos están ya en algún álbum.")
                 : $"{N(shown.Count, "foto", "fotos")} en {N(_groups.Count, "grupo", "grupos")}" +
