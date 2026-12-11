@@ -8,7 +8,11 @@ public sealed record AlbumItem(LocalMedia Media, DateTime Date, double? Lat, dou
 
 public sealed record AlbumGroup(string Name, List<AlbumItem> Items);
 
-public sealed record AlbumData(List<AlbumItem> Items, bool HasPlaceNames, int VideosAndOthers);
+public sealed record AlbumData(List<AlbumItem> Items, bool HasPlaceNames, int VideosAndOthers, IReadOnlyList<LocalMedia>? BigVideos = null)
+{
+    /// <summary>Un vídeo a partir de este tamaño se considera «enorme» (unos 4 minutos de 4K a 60 fps).</summary>
+    public const long BigVideoBytes = 500L * 1024 * 1024;
+}
 
 /// <summary>Carga una carpeta de fotos como álbum y la agrupa por fecha o por lugar. No toca ningún archivo.</summary>
 public static class Album
@@ -41,7 +45,10 @@ public static class Album
                        ?? (setAside.TryGetValue(f.Stem.ToLowerInvariant(), out var c) && (c.Date - f.Date).Duration() <= LivePhotoService.PairTolerance ? c.Rel : null);
             return new AlbumItem(f, i?.Taken ?? f.Date, i?.Lat, i?.Lon, place, clip);
         }).ToList();
-        return new AlbumData(items, finder != null, all.Count - stills.Count);
+        var big = all.Where(f => !PhotoInfoReader.IsStill(f.RelativePath) && f.Size >= AlbumData.BigVideoBytes
+                                 && Path.GetExtension(f.RelativePath).ToLowerInvariant() is ".mov" or ".mp4" or ".m4v")
+            .OrderByDescending(f => f.Size).ToList();
+        return new AlbumData(items, finder != null, all.Count - stills.Count, big);
     }
 
     private static Dictionary<string, (string Rel, DateTime Date)> SetAsideClips(string root)

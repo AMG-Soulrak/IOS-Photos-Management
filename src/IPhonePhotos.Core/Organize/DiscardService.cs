@@ -112,6 +112,7 @@ public sealed class DiscardService
         foreach (var rel in items.SelectMany(i => new[] { i.Media.RelativePath, i.LiveClip }).Where(r => r != null).Distinct(StringComparer.OrdinalIgnoreCase))
             plan.Items.Add(new MoveItem(rel!, Path.Combine(Folder, rel!), size.GetValueOrDefault(rel!)));
         var result = FileMover.Apply(root, store, plan, _log, progress, ct);
+        UndoJournal.Record(root, "Fotos descartadas", result);
         AlbumService.EnsureFolders(root, albums);
         result.ReportPath = FileMover.WriteReport(root, "descartadas", "Fotos descartadas apartadas a " + Folder, plan, result);
         _log.Info($"Descartadas: {result.Moved} archivos apartados a {Folder}, {result.Failed.Count} fallidos.");

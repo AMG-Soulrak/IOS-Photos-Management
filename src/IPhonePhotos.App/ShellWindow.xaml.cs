@@ -45,6 +45,7 @@ public partial class ShellWindow : Window
         _review.Items.Add(_tabDups);
         _review.Items.Add(_tabDiscard);
         _review.Items.Add(_tabPeople);
+        _start.LibraryChanged += () => _ = ReloadAsync();
         _start.CopyRequested += () => OnDownload(this, new RoutedEventArgs());
         _start.ReviewCapturesRequested += () => { _review.SelectedItem = _tabDiscard; NavReview.IsChecked = true; };
         Host.Content = _start;

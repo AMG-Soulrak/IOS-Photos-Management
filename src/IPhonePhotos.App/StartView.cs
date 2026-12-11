@@ -27,6 +27,8 @@ public sealed class StartView : UserControl
     private readonly Button _free = new() { Content = "Qué puedes liberar en el iPhone…", Padding = new Thickness(14, 6, 14, 6), HorizontalAlignment = HorizontalAlignment.Left };
     private string _root = "";
     private bool _mirroring;
+    private readonly Button _undo = new() { Padding = new Thickness(14, 6, 14, 6), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+    public event Action? LibraryChanged;
     public event Action? CopyRequested;
     public event Action? ReviewCapturesRequested;
 
@@ -47,6 +49,9 @@ public sealed class StartView : UserControl
         _mirrorPick.SetResourceReference(StyleProperty, "SecondaryButton");
         _free.SetResourceReference(StyleProperty, "SecondaryButton");
         AutomationProperties.SetAutomationId(_free, "StartFree");
+        _undo.SetResourceReference(StyleProperty, "SecondaryButton");
+        AutomationProperties.SetAutomationId(_undo, "StartUndo");
+        _undo.Click += (_, _) => UndoLast();
         _free.Click += async (_, _) => await ShowFreeUpAsync();
         _mirrorNow.Click += async (_, _) => await MirrorAsync();
         _mirrorPick.Click += (_, _) => PickMirror();
@@ -56,7 +61,7 @@ public sealed class StartView : UserControl
             Content = new StackPanel { Children = { title, _stats, _last, copy, tipsTitle, _tips, mirrorTitle, _mirror,
                 new WrapPanel { Children = { _mirrorNow, _mirrorPick } },
                 new TextBlock { Text = "Liberar espacio en el iPhone", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 24, 0, 6) },
-                _free } }
+                _free, _undo } }
         };
     }
 
@@ -69,6 +74,24 @@ public sealed class StartView : UserControl
         var when = File.GetLastWriteTime(marker);
         var days = (int)(now - when).TotalDays;
         return $"Segundo destino: {mirror}. Última copia: {when:d 'de' MMMM 'de' yyyy}." + (days >= StaleDays ? $" Hace más de {StaleDays} días: conviene copiar." : "");
+    }
+
+    private void UndoLast()
+    {
+        var last = UndoJournal.Last(_root);
+        if (last == null) return;
+        if (Dialog.Show(Window.GetWindow(this), $"Se devolverán a su sitio {last.Moves.Count:N0} archivos ({last.Label.ToLowerInvariant()}). No se borra ni se pisa nada. ¿Continuar?",
+                "Deshacer la última limpieza", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        using var gate = LibraryGate.TryEnter("deshacer la limpieza");
+        if (gate == null) { Dialog.Show(Window.GetWindow(this), LibraryGate.BusyMessage); return; }
+        try
+        {
+            using var store = FileMover.OpenExistingManifest(_root);
+            var r = UndoJournal.UndoLast(_root, store, new ActivityLog());
+            Dialog.Show(Window.GetWindow(this), r == null ? "No había nada que deshacer." : $"Devueltos {r.Moved:N0} archivos a su sitio." + (r.Failed.Count > 0 ? $" {r.Failed.Count} no se pudieron mover." : ""));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { Dialog.Show(Window.GetWindow(this), "No se pudo deshacer: " + ex.Message); }
+        LibraryChanged?.Invoke();
     }
 
     private async Task ShowFreeUpAsync()
@@ -141,11 +164,16 @@ public sealed class StartView : UserControl
         _stats.Text = $"{photos:N0} fotos y {data.VideosAndOthers:N0} vídeos u otros archivos · {Format.Bytes(bytes)} de fotos.";
         _last.Text = LastCopyText(root, DateTime.Now);
         _tips.Children.Clear();
+        var last = UndoJournal.Last(root);
+        _undo.Visibility = last == null ? Visibility.Collapsed : Visibility.Visible;
+        if (last != null) _undo.Content = $"Deshacer: {last.Label.ToLowerInvariant()} ({last.Moves.Count:N0} archivos, {last.When:d/M HH:mm})";
         if (!File.Exists(Path.Combine(root, TransferSession.LastCopyReportName)))
             AddTip("Primera vez: 1) comprueba la carpeta de fotos (abajo a la izquierda), 2) conecta el iPhone, desbloquéalo y pulsa «Confiar», 3) pulsa «Copiar lo nuevo del iPhone». Con «Prueba de humo» puedes ensayar con 20 archivos.", null, null);
         var captures = data.Items.Count(DiscardService.IsScreenshot);
         if (captures > 0) AddTip($"{captures:N0} posibles capturas de pantalla por revisar.", "Revisar…", () => ReviewCapturesRequested?.Invoke());
         var noPlace = data.HasPlaceNames ? data.Items.Count(i => i.Lat == null) : 0;
+        if (data.BigVideos is { Count: > 0 } big)
+            AddTip($"{big.Count:N0} vídeos enormes (más de {Format.Bytes(AlbumData.BigVideoBytes)}) ocupan {Format.Bytes(big.Sum(v => v.Size))}. El mayor: {Path.GetFileName(big[0].RelativePath)} ({Format.Bytes(big[0].Size)}).", null, null);
         if (noPlace > 0) AddTip($"{noPlace:N0} fotos sin ubicación GPS (no saldrán en «Por lugar»).", null, null);
         if (_tips.Children.Count == 0) AddTip("Nada pendiente: la biblioteca está al día.", null, null);
     }

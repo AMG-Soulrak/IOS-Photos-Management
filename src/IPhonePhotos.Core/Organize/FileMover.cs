@@ -32,6 +32,9 @@ public sealed class MoveResult
 
     public long BytesMoved { get; set; }
     public List<string> Failed { get; } = new();
+
+    /// <summary>Lo que se movió de verdad: ruta de origen y ruta final (puede llevar «(2)»). Sirve para deshacer.</summary>
+    public List<MoveItem> Done { get; } = new();
     public string? ReportPath { get; set; }
 }
 
@@ -146,6 +149,7 @@ public static class FileMover
             {
                 var finalRel = Move(root, item.From, item.To);
                 result.Moved++;
+                result.Done.Add(new MoveItem(item.From, finalRel, item.Size));
                 result.BytesMoved += item.Size;
                 var dir = Path.GetDirectoryName(item.From);
                 if (!string.IsNullOrEmpty(dir)) touchedDirs.Add(dir);

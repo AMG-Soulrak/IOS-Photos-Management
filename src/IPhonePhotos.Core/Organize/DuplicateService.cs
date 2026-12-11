@@ -220,6 +220,7 @@ public sealed class DuplicateService
         foreach (var rel in items.SelectMany(i => new[] { i.Media.RelativePath, i.LiveClip }).Where(r => r != null).Distinct(StringComparer.OrdinalIgnoreCase))
             plan.Items.Add(new MoveItem(rel!, Path.Combine(QuarantineFolder, rel!), size.GetValueOrDefault(rel!)));
         var result = FileMover.Apply(root, store, plan, _log, progress, ct);
+        UndoJournal.Record(root, "Repetidas apartadas", result);
         AlbumService.EnsureFolders(root, albums); // apartar la última foto de un álbum no debe borrar el álbum
         result.ReportPath = FileMover.WriteReport(root, "duplicados", "Fotos repetidas apartadas a " + QuarantineFolder, plan, result);
         _log.Info($"Duplicados: {result.Moved} archivos apartados a {QuarantineFolder}, {result.Failed.Count} fallidos.");
