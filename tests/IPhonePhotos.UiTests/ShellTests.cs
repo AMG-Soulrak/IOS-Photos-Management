@@ -73,7 +73,7 @@ public class ShellTests : IClassFixture<AppFixture>
     public void Revisar_reune_repetidas_capturas_y_personas()
     {
         ById("NavReview")!.Patterns.SelectionItem.Pattern.Select();
-        foreach (var id in new[] { "ReviewTabDuplicates", "ReviewTabDiscard", "ReviewTabPeople" })
+        foreach (var id in new[] { "ReviewTabDuplicates", "ReviewTabDiscard", "ReviewTabPeople", "ReviewTabVideos" })
             Assert.NotNull(ById(id));
         ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
     }

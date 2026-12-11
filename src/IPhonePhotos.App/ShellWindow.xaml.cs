@@ -22,6 +22,8 @@ public partial class ShellWindow : Window
     private readonly TabItem _tabDups = new() { Header = "Repetidas" };
     private readonly TabItem _tabDiscard = new() { Header = "Capturas y documentos" };
     private readonly TabItem _tabPeople = new() { Header = "Personas" };
+    private readonly TabItem _tabVideos = new() { Header = "Vídeos" };
+    private readonly VideosView _videos = new();
     private string _folder = "";
 
     public ShellWindow()
@@ -39,12 +41,15 @@ public partial class ShellWindow : Window
         _tabDups.Content = _dups;
         _tabDiscard.Content = _discard;
         _tabPeople.Content = _people;
+        _tabVideos.Content = _videos;
+        AutomationProperties.SetAutomationId(_tabVideos, "ReviewTabVideos");
         AutomationProperties.SetAutomationId(_tabDups, "ReviewTabDuplicates");
         AutomationProperties.SetAutomationId(_tabDiscard, "ReviewTabDiscard");
         AutomationProperties.SetAutomationId(_tabPeople, "ReviewTabPeople");
         _review.Items.Add(_tabDups);
         _review.Items.Add(_tabDiscard);
         _review.Items.Add(_tabPeople);
+        _review.Items.Add(_tabVideos);
         _start.LibraryChanged += () => _ = ReloadAsync();
         _start.CopyRequested += () => OnDownload(this, new RoutedEventArgs());
         _start.ReviewCapturesRequested += () => { _review.SelectedItem = _tabDiscard; NavReview.IsChecked = true; };
@@ -76,6 +81,7 @@ public partial class ShellWindow : Window
     private void OnAlbumLoaded()
     {
         _start.SetLibrary(_folder, _album.Data);
+        _videos.SetLibrary(_folder, _album.Data);
         _dups.SetLibrary(_folder, _album.Data);
         _people.SetLibrary(_folder, _album.Data);
         _discard.SetLibrary(_folder, _album.Data);
