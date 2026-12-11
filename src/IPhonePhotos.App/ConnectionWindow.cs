@@ -28,6 +28,7 @@ public sealed class ConnectionWindow : Window
     private readonly TextBlock _auto = new() { TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 8, 0, 0) };
     private readonly Button _retry = new() { Content = "Reintentar", Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _store = new() { Content = "Abrir Microsoft Store", Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _winget = new() { Content = "Instalar con winget…", Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _diag = new() { Content = "Diagnóstico" };
     private readonly TextBlock _driverState = new() { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) };
     private readonly Dictionary<string, Border> _rows = new();
@@ -59,9 +60,11 @@ public sealed class ConnectionWindow : Window
         state.Children.Add(_action);
         var buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
         _retry.Style = (Style)FindResource("PrimaryButton");
-        foreach (var b in new[] { _retry, _store, _diag }) { if (b != _retry) b.Style = (Style)FindResource("SecondaryButton"); buttons.Children.Add(b); }
+        foreach (var b in new[] { _retry, _store, _winget, _diag }) { if (b != _retry) b.Style = (Style)FindResource("SecondaryButton"); buttons.Children.Add(b); }
         _retry.Click += async (_, _) => await CheckAsync();
         _store.Click += (_, _) => OpenStore();
+        _winget.Click += (_, _) => InstallWithWinget(this);
+        AutomationProperties.SetAutomationId(_winget, "ConnWinget");
         _diag.Click += (_, _) => SaveDiagnostic();
         state.Children.Add(buttons);
         _auto.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
@@ -190,10 +193,30 @@ public sealed class ConnectionWindow : Window
             Highlight(row.Id);
         }
         _store.Visibility = d.Problem == ConnectionProblem.DriverMissing ? Visibility.Visible : Visibility.Collapsed;
+        _winget.Visibility = _store.Visibility;
         AutomationProperties.SetName(_cause, _cause.Text);
     }
 
     // ------------------------------------------------------------------ Acciones
+
+    /// <summary>Id de «Apple Devices» en Microsoft Store (el que usa winget con el origen msstore).</summary>
+    public const string AppleDevicesStoreId = "9NP83LWLPZ9K";
+
+    /// <summary>Instala «Apple Devices» con winget, solo si el usuario lo acepta; el proceso se ve en una consola.</summary>
+    public static void InstallWithWinget(Window? owner)
+    {
+        if (Dialog.Show(owner, "Se ejecutará en una ventana de consola:\n\nwinget install --id " + AppleDevicesStoreId + " --source msstore\n\n" +
+                "Instala «Apple Devices» (de Apple, desde Microsoft Store) para tu usuario. La app no lo incluye porque Apple no permite redistribuirlo. ¿Continuar?",
+                "Instalar Apple Devices", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo("winget", "install --id " + AppleDevicesStoreId + " --source msstore --accept-package-agreements --accept-source-agreements") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Dialog.Show(owner, "No se pudo ejecutar winget. Usa «Abrir Microsoft Store».\n\nDetalles: " + ex.Message, "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
 
     public static void OpenStore()
     {

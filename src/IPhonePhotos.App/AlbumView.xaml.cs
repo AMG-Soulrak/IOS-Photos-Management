@@ -105,6 +105,23 @@ public partial class AlbumView : UserControl
     /// <summary>Se avisa cada vez que se vuelven a leer las fotos (para que las demás páginas no trabajen con datos viejos).</summary>
     public event Action? DataLoaded;
 
+    private async void OnExportReduced(object sender, RoutedEventArgs e)
+    {
+        var items = SelectedItems.Where(i => PhotoInfoReader.IsStill(i.Media.RelativePath)).ToList();
+        if (items.Count == 0) { StatusText.Text = "Marca primero las fotos que quieras exportar."; return; }
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Carpeta donde guardar las copias reducidas" };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        var root = _folder;
+        var target = dialog.FolderName;
+        StatusText.Text = $"Exportando {N(items.Count, "foto", "fotos")}…";
+        try
+        {
+            var r = await Task.Run(() => IPhonePhotos.Core.Conversion.ReducedExport.Run(root, items.Select(i => i.Media.RelativePath), target, 1600, 80, null, CancellationToken.None));
+            StatusText.Text = $"Exportadas {N(r.Converted, "foto", "fotos")} a {target}" + (r.Failed.Count > 0 ? $"; {r.Failed.Count} no se pudieron convertir." : ". Los originales no se han tocado.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StatusText.Text = "No se pudo exportar: " + ex.Message; }
+    }
+
     private void OnDiscardSelected(object sender, RoutedEventArgs e) => _ = DiscardSelectedAsync();
 
     // Quita de aquí las fotos seleccionadas: se apartan a «_Descartadas» (no se borran, se pueden recuperar de esa carpeta).

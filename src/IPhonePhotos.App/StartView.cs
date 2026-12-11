@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using IPhonePhotos.Core;
+using IPhonePhotos.Core.Manifest;
 using IPhonePhotos.Core.Organize;
 using IPhonePhotos.Core.Transfer;
 
@@ -23,6 +24,7 @@ public sealed class StartView : UserControl
     private readonly TextBlock _mirror = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
     private readonly Button _mirrorNow = new() { Content = "Copiar ahora al segundo destino", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _mirrorPick = new() { Content = "Elegir segundo destino…", Padding = new Thickness(14, 6, 14, 6) };
+    private readonly Button _free = new() { Content = "Qué puedes liberar en el iPhone…", Padding = new Thickness(14, 6, 14, 6), HorizontalAlignment = HorizontalAlignment.Left };
     private string _root = "";
     private bool _mirroring;
     public event Action? CopyRequested;
@@ -43,13 +45,18 @@ public sealed class StartView : UserControl
         AutomationProperties.SetAutomationId(_mirrorPick, "StartMirrorPick");
         _mirrorNow.SetResourceReference(StyleProperty, "SecondaryButton");
         _mirrorPick.SetResourceReference(StyleProperty, "SecondaryButton");
+        _free.SetResourceReference(StyleProperty, "SecondaryButton");
+        AutomationProperties.SetAutomationId(_free, "StartFree");
+        _free.Click += async (_, _) => await ShowFreeUpAsync();
         _mirrorNow.Click += async (_, _) => await MirrorAsync();
         _mirrorPick.Click += (_, _) => PickMirror();
         Content = new ScrollViewer
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             Content = new StackPanel { Children = { title, _stats, _last, copy, tipsTitle, _tips, mirrorTitle, _mirror,
-                new WrapPanel { Children = { _mirrorNow, _mirrorPick } } } }
+                new WrapPanel { Children = { _mirrorNow, _mirrorPick } },
+                new TextBlock { Text = "Liberar espacio en el iPhone", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 24, 0, 6) },
+                _free } }
         };
     }
 
@@ -62,6 +69,28 @@ public sealed class StartView : UserControl
         var when = File.GetLastWriteTime(marker);
         var days = (int)(now - when).TotalDays;
         return $"Segundo destino: {mirror}. Última copia: {when:d 'de' MMMM 'de' yyyy}." + (days >= StaleDays ? $" Hace más de {StaleDays} días: conviene copiar." : "");
+    }
+
+    private async Task ShowFreeUpAsync()
+    {
+        if (_root == "") return;
+        _free.IsEnabled = false;
+        try
+        {
+            var root = _root;
+            var report = await Task.Run(() => FreeUpReport.Build(root));
+            var text = report.Summary;
+            if (report.Files > 0)
+            {
+                var list = Path.Combine(root, ManifestStore.FolderName, $"liberables-{DateTime.Now:yyyyMMdd}.txt");
+                File.WriteAllText(list, report.ListText);
+                text += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, report.ByMonth.Take(12))
+                        + Environment.NewLine + Environment.NewLine + "Lista completa guardada en: " + list;
+            }
+            Dialog.Show(Window.GetWindow(this), text, "Qué puedes liberar en el iPhone", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Dialog.Show(Window.GetWindow(this), "No se pudo preparar la lista: " + ex.Message); }
+        finally { _free.IsEnabled = true; }
     }
 
     private void PickMirror()

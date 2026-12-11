@@ -49,6 +49,9 @@
                     <Button x:Name="MoveButton" Content="Mover a álbum…" Style="{StaticResource TextButton}" Padding="0,3,12,3"
                             Click="OnMoveToAlbum" AutomationProperties.AutomationId="AlbumMoveTo"
                             ToolTip="Mueve las fotos marcadas a uno de tus álbumes (lo mismo que arrastrarlas)"/>
+                    <Button x:Name="ExportButton" Content="Exportar reducido…" Style="{StaticResource TextButton}" Padding="0,3,12,3"
+                            Click="OnExportReduced" AutomationProperties.AutomationId="AlbumExport"
+                            ToolTip="Guarda copias pequeñas (JPG, sin GPS) de las fotos marcadas para enviarlas; los originales no se tocan"/>
                     <Button x:Name="DiscardButton" Content="Descartar las seleccionadas…" Style="{StaticResource TextButton}" Padding="0,3,12,3"
                             Click="OnDiscardSelected" AutomationProperties.AutomationId="AlbumDiscard"
                             ToolTip="Las aparta a la carpeta «_Descartadas» (no se borran)"/>
