@@ -34,4 +34,8 @@ Actualizada: 2026-12-01.
 17. [acción tuya] **Comprobar el id de winget** `9NP83LWLPZ9K` (Apple Devices en Microsoft Store): no pude verificarlo (`winget search` se colgó). El botón pide confirmación y lo ejecuta en una consola visible; si el id falla, usa «Abrir Microsoft Store».
 18. [decisión] **HEIC con libheif propia**: añade una biblioteca nativa (LGPL) al instalador y a la cadena de licencias — recomendación: no hacerlo; las «Extensiones HEIF» de Windows ya cubren el caso y la app avisa si faltan — necesitas: decidir.
 19. [decisión] **Copias de iTunes cifradas** (pedir contraseña y descifrar): es criptografía sobre datos sensibles y no se puede probar sin una copia cifrada real — recomendación: esperar a tener tu copia de prueba — necesitas: decidir si lo quieres y aportar una copia de prueba.
-20. [propuesta] **Actualización opcional vía Release** (sale a la red; desactivada por defecto) y **aviso en la bandeja del sistema** (hoy suena un aviso si la ventana no está activa): no hechos — recomendación: dejarlos para después de probar con el iPhone.
+20. [resuelto 2026-12-11 en c3] Actualización opcional (solo al pulsar «Buscar versión nueva») y globo de Windows al terminar la copia: hechos, sin verificar a la vista.
+
+## Ronda 2026-12-11 (3.ª tanda, rama `oficina/iosphotos-c3`, sin push)
+21. [listo para fusionar] Rama `oficina/iosphotos-c3` (sale de `main` tras fusionar c2): recibos, globo de Windows, buscar versión nueva, pestaña Vídeos, prueba de Tab. 147 + 7 pruebas en verde — necesitas: decir «fusiona».
+22. [acción tuya] **Mirar en pantalla** el globo al terminar una copia con la ventana en segundo plano, las miniaturas de la pestaña Vídeos y el asistente de primera vez (borra `iphotos.settings.json` junto al .exe para verlo otra vez): no se pueden comprobar sin ver la pantalla.

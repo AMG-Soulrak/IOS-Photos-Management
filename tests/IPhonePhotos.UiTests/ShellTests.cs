@@ -79,6 +79,24 @@ public class ShellTests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public void Con_Tab_se_recorre_la_barra_lateral_en_orden_y_se_llega_al_contenido()
+    {
+        ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
+        _f.Main.Focus();
+        var seen = new List<string>();
+        for (var i = 0; i < 40 && !seen.Contains("StartCopy"); i++)
+        {
+            Keyboard.Press(VirtualKeyShort.TAB);
+            Thread.Sleep(60);
+            var id = _f.Main.Automation.FocusedElement()?.Properties.AutomationId.ValueOrDefault;
+            if (!string.IsNullOrEmpty(id)) seen.Add(id);
+        }
+        Assert.True(seen.Contains("StartCopy"), "Foco visitado: " + string.Join(", ", seen)); // el contenido se alcanza sin ratón
+        Assert.True(seen.IndexOf("NavAlbum") < seen.IndexOf("NavReview") && seen.IndexOf("NavReview") < seen.IndexOf("StartCopy"),
+            "La barra lateral debe recorrerse en orden y antes que el contenido: " + string.Join(", ", seen));
+    }
+
+    [Fact]
     public void La_barra_lateral_cambia_de_seccion_y_vuelve_a_Inicio()
     {
         foreach (var id in new[] { "NavReview", "NavAlbum", "NavStart" })
