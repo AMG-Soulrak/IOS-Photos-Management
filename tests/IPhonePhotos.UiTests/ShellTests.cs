@@ -62,7 +62,7 @@ public class ShellTests : IClassFixture<AppFixture>
     [Fact]
     public void Los_botones_de_la_barra_lateral_tienen_nombre_accesible()
     {
-        foreach (var id in new[] { "NavStart", "NavAlbum", "NavDuplicates", "NavPeople", "NavDiscard", "ShellDownload", "ShellHelp", "ShellTheme", "ShellFolder" })
+        foreach (var id in new[] { "NavStart", "NavAlbum", "NavReview", "ShellDownload", "ShellHelp", "ShellTheme", "ShellFolder" })
         {
             var el = ById(id);
             Assert.NotNull(el);
@@ -70,9 +70,18 @@ public class ShellTests : IClassFixture<AppFixture>
         }
     }
     [Fact]
+    public void Revisar_reune_repetidas_capturas_y_personas()
+    {
+        ById("NavReview")!.Patterns.SelectionItem.Pattern.Select();
+        foreach (var id in new[] { "ReviewTabDuplicates", "ReviewTabDiscard", "ReviewTabPeople" })
+            Assert.NotNull(ById(id));
+        ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
+    }
+
+    [Fact]
     public void La_barra_lateral_cambia_de_seccion_y_vuelve_a_Inicio()
     {
-        foreach (var id in new[] { "NavDuplicates", "NavPeople", "NavDiscard", "NavStart" })
+        foreach (var id in new[] { "NavReview", "NavAlbum", "NavStart" })
         {
             var el = ById(id);
             Assert.NotNull(el);

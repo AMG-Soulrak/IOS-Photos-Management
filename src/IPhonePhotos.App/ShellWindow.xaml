@@ -104,14 +104,9 @@
                              Checked="OnNavChanged" AutomationProperties.AutomationId="NavAlbum"/>
                 <!-- Álbumes propios: submenú de «Álbum» (el panel lo aporta AlbumView) -->
                 <ContentControl x:Name="AlbumsHost" Margin="30,0,0,4"/>
-                <RadioButton x:Name="NavDups" Style="{StaticResource NavItem}" Tag="&#xE8C8;" Content="Fotos repetidas" GroupName="nav"
-                             Checked="OnNavChanged" AutomationProperties.AutomationId="NavDuplicates"/>
-
-                <RadioButton x:Name="NavPeople" Style="{StaticResource NavItem}" Tag="&#xE77B;" Content="Personas" GroupName="nav"
-                             Checked="OnNavChanged" AutomationProperties.AutomationId="NavPeople"/>
-
-                <RadioButton x:Name="NavDiscard" Style="{StaticResource NavItem}" Tag="&#xE74D;" Content="Descartar capturas…" GroupName="nav"
-                             Checked="OnNavChanged" AutomationProperties.AutomationId="NavDiscard"/>
+                <RadioButton x:Name="NavReview" Style="{StaticResource NavItem}" Tag="&#xE8C8;" Content="Revisar" GroupName="nav"
+                             ToolTip="Fotos repetidas, capturas por descartar y personas, en un solo sitio"
+                             Checked="OnNavChanged" AutomationProperties.AutomationId="NavReview"/>
 
                 <TextBlock Text="Organizar la carpeta" Style="{StaticResource NavHeader}"/>
                 <Button Style="{StaticResource NavAction}" Tag="&#xE787;" Content="Por año y mes…" Click="OnOrganizeDate"/>

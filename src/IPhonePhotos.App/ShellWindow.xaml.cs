@@ -1,5 +1,7 @@
 ﻿using System.IO;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using IPhonePhotos.Core;
 
 namespace IPhonePhotos.App;
@@ -16,6 +18,10 @@ public partial class ShellWindow : Window
     private readonly DuplicatesView _dups;
     private readonly PeopleView _people;
     private readonly DiscardView _discard;
+    private readonly TabControl _review = new();
+    private readonly TabItem _tabDups = new() { Header = "Repetidas" };
+    private readonly TabItem _tabDiscard = new() { Header = "Capturas y documentos" };
+    private readonly TabItem _tabPeople = new() { Header = "Personas" };
     private string _folder = "";
 
     public ShellWindow()
@@ -30,8 +36,17 @@ public partial class ShellWindow : Window
         AlbumsHost.Content = _album.AlbumsPanel;
         _album.AlbumPicked += () => NavAlbum.IsChecked = true; // elegir un álbum del submenú muestra la página Álbum
         _discard.FilesMoved += () => _ = ReloadAsync();
+        _tabDups.Content = _dups;
+        _tabDiscard.Content = _discard;
+        _tabPeople.Content = _people;
+        AutomationProperties.SetAutomationId(_tabDups, "ReviewTabDuplicates");
+        AutomationProperties.SetAutomationId(_tabDiscard, "ReviewTabDiscard");
+        AutomationProperties.SetAutomationId(_tabPeople, "ReviewTabPeople");
+        _review.Items.Add(_tabDups);
+        _review.Items.Add(_tabDiscard);
+        _review.Items.Add(_tabPeople);
         _start.CopyRequested += () => OnDownload(this, new RoutedEventArgs());
-        _start.ReviewCapturesRequested += () => NavDiscard.IsChecked = true;
+        _start.ReviewCapturesRequested += () => { _review.SelectedItem = _tabDiscard; NavReview.IsChecked = true; };
         Host.Content = _start;
         _folder = LibraryFolder();
         Loaded += async (_, _) =>
@@ -68,7 +83,7 @@ public partial class ShellWindow : Window
     private void OnNavChanged(object sender, RoutedEventArgs e)
     {
         if (Host == null) return;
-        Host.Content = NavStart.IsChecked == true ? _start : NavDups.IsChecked == true ? _dups : NavPeople.IsChecked == true ? _people : NavDiscard.IsChecked == true ? _discard : _album;
+        Host.Content = NavStart.IsChecked == true ? _start : NavReview.IsChecked == true ? _review : _album;
     }
 
     private void OnChangeFolder(object sender, RoutedEventArgs e)
