@@ -81,8 +81,9 @@ ORDENAR (barra lateral de la ventana principal)
 
 QUÉ SALE A INTERNET
 -------------------
-Nada. La lista de ciudades de GeoNames (CC BY 4.0) va dentro de la aplicación. No hay
-telemetría ni se envía ninguna foto.
+Nada por sí sola. La lista de ciudades de GeoNames (CC BY 4.0) va dentro de la aplicación. No hay
+telemetría ni se envía ninguna foto. Solo si pulsas «Buscar versión nueva» (y lo confirmas) se
+consulta en GitHub la última versión publicada.
 
 DÓNDE SE GUARDA TODO
 --------------------

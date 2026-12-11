@@ -40,7 +40,7 @@ La app reconoce que el mismo iPhone visto de varias formas es un único aparato 
 
 ## Qué sale a la red
 
-**Nada.** La lista de ciudades `cities15000.zip` de **GeoNames** (CC BY 4.0) va dentro de la app. No sube fotos ni datos. No hay telemetría ni comprobación de actualizaciones. No pide ni guarda credenciales de Apple.
+**Nada.** La lista de ciudades `cities15000.zip` de **GeoNames** (CC BY 4.0) va dentro de la app. No sube fotos ni datos. No hay telemetría ni comprobación automática de actualizaciones: solo si pulsas «Buscar versión nueva» (y lo confirmas) se consulta la última Release en GitHub, sin enviar nada tuyo. No pide ni guarda credenciales de Apple.
 
 ## Personas (datos biométricos)
 

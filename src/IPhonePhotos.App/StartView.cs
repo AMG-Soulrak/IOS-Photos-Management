@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -28,6 +29,7 @@ public sealed class StartView : UserControl
     private string _root = "";
     private bool _mirroring;
     private readonly Button _undo = new() { Padding = new Thickness(14, 6, 14, 6), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+    private readonly Button _update = new() { Content = "Buscar versión nueva…", Padding = new Thickness(14, 6, 14, 6), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
     public event Action? LibraryChanged;
     public event Action? CopyRequested;
     public event Action? ReviewCapturesRequested;
@@ -49,6 +51,9 @@ public sealed class StartView : UserControl
         _mirrorPick.SetResourceReference(StyleProperty, "SecondaryButton");
         _free.SetResourceReference(StyleProperty, "SecondaryButton");
         AutomationProperties.SetAutomationId(_free, "StartFree");
+        _update.SetResourceReference(StyleProperty, "TextButton");
+        AutomationProperties.SetAutomationId(_update, "StartUpdate");
+        _update.Click += async (_, _) => await CheckUpdateAsync();
         _undo.SetResourceReference(StyleProperty, "SecondaryButton");
         AutomationProperties.SetAutomationId(_undo, "StartUndo");
         _undo.Click += (_, _) => UndoLast();
@@ -61,7 +66,9 @@ public sealed class StartView : UserControl
             Content = new StackPanel { Children = { title, _stats, _last, copy, tipsTitle, _tips, mirrorTitle, _mirror,
                 new WrapPanel { Children = { _mirrorNow, _mirrorPick } },
                 new TextBlock { Text = "Liberar espacio en el iPhone", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 24, 0, 6) },
-                _free, _undo } }
+                _free, _undo,
+                new TextBlock { Text = "Versión", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 24, 0, 6) },
+                _update } }
         };
     }
 
@@ -74,6 +81,24 @@ public sealed class StartView : UserControl
         var when = File.GetLastWriteTime(marker);
         var days = (int)(now - when).TotalDays;
         return $"Segundo destino: {mirror}. Última copia: {when:d 'de' MMMM 'de' yyyy}." + (days >= StaleDays ? $" Hace más de {StaleDays} días: conviene copiar." : "");
+    }
+
+    private async Task CheckUpdateAsync()
+    {
+        var owner = Window.GetWindow(this);
+        if (Dialog.Show(owner, "Se consultará en GitHub cuál es la última versión publicada (no se envía nada tuyo y no se descarga nada). ¿Continuar?",
+                "Buscar versión nueva", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _update.IsEnabled = false;
+        try
+        {
+            var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0);
+            var r = await UpdateCheck.CheckAsync(current, CancellationToken.None);
+            if (r.Newer && r.PageUrl.StartsWith("https://github.com/", StringComparison.Ordinal)
+                && Dialog.Show(owner, r.Message + " ¿Abrir la página de la versión en el navegador?", "Buscar versión nueva", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                Process.Start(new ProcessStartInfo(r.PageUrl) { UseShellExecute = true });
+            else if (!r.Newer) Dialog.Show(owner, r.Message, "Buscar versión nueva");
+        }
+        finally { _update.IsEnabled = true; }
     }
 
     private void UndoLast()

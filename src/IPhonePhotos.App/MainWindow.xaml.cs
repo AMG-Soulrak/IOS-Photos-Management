@@ -210,6 +210,7 @@ public partial class MainWindow : Window
                                (summary.TechniquesUsed.Count > 0 ? $"\nTécnica(s): {string.Join(", ", summary.TechniquesUsed)}" : "");
             AfterPanel.Visibility = Visibility.Visible;
             ShowFailed(summary);
+            Notify.Show(this, "Copia terminada", summary.Failed == 0 ? $"{summary.Copied} archivos copiados." : $"{summary.Copied} copiados, {summary.Failed} sin copiar.");
         }
         catch (OperationCanceledException)
         {
