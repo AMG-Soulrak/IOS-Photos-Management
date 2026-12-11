@@ -34,7 +34,11 @@ public partial class ShellWindow : Window
         _start.ReviewCapturesRequested += () => NavDiscard.IsChecked = true;
         Host.Content = _start;
         _folder = LibraryFolder();
-        Loaded += async (_, _) => await ReloadAsync();
+        Loaded += async (_, _) =>
+        {
+            await ReloadAsync();
+            ShowWelcomeIfFirstTime();
+        };
     }
 
     /// <summary>La carpeta donde la app guarda las fotos: la misma que usa la descarga (si no, «Imágenes\iPhone»).</summary>
@@ -77,6 +81,19 @@ public partial class ShellWindow : Window
         settings.Destination = _folder; // la descarga del iPhone guardará en la misma carpeta
         settings.Save();
         _ = ReloadAsync();
+    }
+
+    private void ShowWelcomeIfFirstTime()
+    {
+        if (!string.IsNullOrEmpty(App.SourceFolderArg) || !string.IsNullOrEmpty(App.DestArg)) return; // arranque de pruebas o automático
+        var settings = PortableSettings.Load();
+        if (!WelcomeWindow.ShouldShow(settings, _folder)) return;
+        var w = new WelcomeWindow(settings, _folder) { Owner = this };
+        w.ShowDialog();
+        _folder = LibraryFolder();
+        _ = ReloadAsync();
+        if (w.Result == WelcomeWindow.Outcome.OpenHelp) OnConnectionHelp(this, new RoutedEventArgs());
+        else if (w.Result == WelcomeWindow.Outcome.OpenCopy) OnDownload(this, new RoutedEventArgs());
     }
 
     private void OnToggleTheme(object sender, RoutedEventArgs e) => Theme.Toggle();

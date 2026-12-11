@@ -49,7 +49,7 @@ public partial class App : Application
         }
         catch { /* sin permiso de escritura: se muestra igualmente */ }
 
-        MessageBox.Show(
+        Dialog.Show(
             "Ha ocurrido un error inesperado:\n\n" + e.Exception.Message +
             "\n\nLo ya copiado está a salvo: puedes volver a abrir la aplicación y pulsar Descargar para continuar.",
             "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Error);

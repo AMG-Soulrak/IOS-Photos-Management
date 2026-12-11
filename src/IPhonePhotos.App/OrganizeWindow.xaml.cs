@@ -137,7 +137,7 @@ public partial class OrganizeWindow : Window
         var question = _mode != OrganizeMode.LivePhotos
             ? $"Se van a mover {_plan.Items.Count} archivos a carpetas {(_mode == OrganizeMode.ByPlace ? "Lugar\\Año" : "Año\\Mes")} dentro de:\n{folder}\n\n¿Continuar?"
             : $"Se van a apartar {_plan.Items.Count} clips .MOV a «{LivePhotoService.BackupFolder}» dentro de:\n{folder}\n\nNo se borra nada. ¿Continuar?";
-        if (MessageBox.Show(this, question, Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (Dialog.Show(this, question, Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
         using var gate = LibraryGate.TryEnter("organizar");
         if (gate == null) { ResultText.Text = LibraryGate.BusyMessage; return; }

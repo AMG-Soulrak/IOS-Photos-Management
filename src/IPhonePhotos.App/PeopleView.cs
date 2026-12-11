@@ -202,7 +202,7 @@ public sealed class PeopleView : UserControl
     private async Task OnDeleteAsync()
     {
         if (_busy || string.IsNullOrEmpty(_root)) return;
-        if (MessageBox.Show(Window.GetWindow(this),
+        if (Dialog.Show(Window.GetWindow(this),
                 "Se borrarán las caras, huellas, retratos y nombres de Personas de esta carpeta de fotos, y Personas quedará desactivado para todas tus carpetas (los datos de otras carpetas no se borran).\n\n" +
                 "Las fotos no se tocan. No se puede deshacer. ¿Borrar?",
                 "Borrar los datos de Personas", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
@@ -223,7 +223,7 @@ public sealed class PeopleView : UserControl
         if (_data == null) return;
         if (!PeopleService.IsEnabled)
         {
-            if (MessageBox.Show(Window.GetWindow(this), PeopleService.Notice + "\n\n¿Activar Personas?", "Activar Personas",
+            if (Dialog.Show(Window.GetWindow(this), PeopleService.Notice + "\n\n¿Activar Personas?", "Activar Personas",
                     MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             PeopleService.Enable();
         }

@@ -24,6 +24,9 @@ public sealed class PortableSettings
 
     public bool AllowSnapshotFallback { get; set; } = true;
 
+    /// <summary>El asistente de primera vez ya se ha visto (o el usuario pidió no verlo más).</summary>
+    public bool WelcomeDone { get; set; }
+
     /// <summary>Segundo destino (espejo de la biblioteca, p. ej. un disco externo). Null: no hay.</summary>
     public string? MirrorFolder { get; set; }
 

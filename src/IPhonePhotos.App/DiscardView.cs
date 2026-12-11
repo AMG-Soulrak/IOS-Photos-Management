@@ -184,7 +184,7 @@ public sealed class DiscardView : UserControl
         var marked = Marked.ToList();
         if (marked.Count == 0) return;
         var items = marked.Select(c => c.Candidate.Item).ToList();
-        if (MessageBox.Show(Window.GetWindow(this),
+        if (Dialog.Show(Window.GetWindow(this),
                 $"Se van a apartar {items.Count} fotos ({Format.Bytes(items.Sum(i => i.Media.Size))}) a «{DiscardService.Folder}».\n\n" +
                 "No se borra nada: puedes recuperarlas de esa carpeta, o vaciarla tú cuando estés seguro. ¿Continuar?",
                 "Apartar fotos descartadas", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;

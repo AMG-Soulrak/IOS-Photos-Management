@@ -113,7 +113,7 @@ public partial class AlbumView : UserControl
         var items = SelectedItems;
         if (items.Count == 0) { StatusText.Text = "Selecciona primero las fotos que quieras descartar."; return; }
         if (_busy) return;
-        if (MessageBox.Show(Window.GetWindow(this),
+        if (Dialog.Show(Window.GetWindow(this),
                 $"Se van a apartar {N(items.Count, "foto", "fotos")} ({Format.Bytes(items.Sum(i => i.Media.Size))}) a «{DiscardService.Folder}» y dejarán de salir en el álbum.\n\n" +
                 "No se borra nada: puedes recuperarlas de esa carpeta, o vaciarla tú cuando estés seguro. ¿Continuar?",
                 "Descartar fotos", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;

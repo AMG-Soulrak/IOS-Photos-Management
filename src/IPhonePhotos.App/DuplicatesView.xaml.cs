@@ -144,7 +144,7 @@ public partial class DuplicatesView : UserControl
         if (plan.Items.Count == 0) { ShowEdited(0); return; }
         // Simulación antes de mover: qué y cuánto, y que no se borra nada.
         var aae = plan.Items.Count(i => i.From.EndsWith(".aae", StringComparison.OrdinalIgnoreCase));
-        if (MessageBox.Show(Window.GetWindow(this),
+        if (Dialog.Show(Window.GetWindow(this),
                 $"Simulación: se moverían {plan.Items.Count - aae} fotos originales y {aae} archivos .AAE ({Format.Bytes(plan.TotalBytes)}) " +
                 $"a «{EditedVersions.Folder}». La versión editada se queda donde está.\n\nNo se borra nada (tampoco en el iPhone): " +
                 "puedes devolverlos desde esa carpeta. ¿Apartar ahora?",
@@ -269,7 +269,7 @@ public partial class DuplicatesView : UserControl
         var items = groups.SelectMany(ToSetAside).ToList();
         if (items.Count == 0) return;
         var bytes = items.Sum(it => it.Media.Size);
-        if (confirm && MessageBox.Show(Window.GetWindow(this),
+        if (confirm && Dialog.Show(Window.GetWindow(this),
                 $"Se van a apartar {items.Count} fotos ({Format.Bytes(bytes)}) de {groups.Count} grupos a «{DuplicateService.QuarantineFolder}», " +
                 "conservando en cada grupo la que está marcada.\n\nNo se borra nada: puedes recuperarlas de esa carpeta. ¿Continuar?",
                 "Apartar fotos repetidas", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;

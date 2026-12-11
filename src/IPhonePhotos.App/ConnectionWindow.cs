@@ -200,7 +200,7 @@ public sealed class ConnectionWindow : Window
         try { Process.Start(new ProcessStartInfo(ConnectionGuide.StoreSearchUri) { UseShellExecute = true }); }
         catch (Exception ex)
         {
-            MessageBox.Show("No se pudo abrir Microsoft Store. Ábrela tú y busca «Apple Devices».\n\nDetalles: " + ex.Message,
+            Dialog.Show("No se pudo abrir Microsoft Store. Ábrela tú y busca «Apple Devices».\n\nDetalles: " + ex.Message,
                 "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
@@ -219,13 +219,13 @@ public sealed class ConnectionWindow : Window
         try
         {
             File.WriteAllText(dialog.FileName, BackendSelector.FormatReport(_driver, _probes), System.Text.Encoding.UTF8);
-            MessageBox.Show(this, "Informe guardado. No incluye el nombre ni el número de serie del teléfono.", "IOS Photos",
+            Dialog.Show(this, "Informe guardado. No incluye el nombre ni el número de serie del teléfono.", "IOS Photos",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
             var e = ErrorExplainer.Explain(ex);
-            MessageBox.Show(this, $"{e.Cause}\n{e.Action}\n\nDetalles: {e.Details}", "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Dialog.Show(this, $"{e.Cause}\n{e.Action}\n\nDetalles: {e.Details}", "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

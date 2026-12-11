@@ -396,7 +396,7 @@ public partial class MainWindow : Window
     {
         var path = DestBox.Text.Trim();
         if (Directory.Exists(path)) Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
-        else MessageBox.Show(this, "La carpeta todavía no existe.", "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Information);
+        else Dialog.Show(this, "La carpeta todavía no existe.", "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void OnBrowse(object sender, RoutedEventArgs e)
@@ -506,7 +506,7 @@ public partial class MainWindow : Window
         try { dest = Path.GetFullPath(dest); }
         catch
         {
-            MessageBox.Show(this, "La carpeta de destino no es válida.", "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Dialog.Show(this, "La carpeta de destino no es válida.", "IOS Photos", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
         options = new TransferOptions
@@ -557,7 +557,7 @@ public partial class MainWindow : Window
     {
         if (_busy)
         {
-            var answer = MessageBox.Show(this,
+            var answer = Dialog.Show(this,
                 "Hay una operación en curso. Si cierras, se detendrá y lo ya copiado queda guardado (podrás reanudar).\n\n¿Cerrar de todos modos?",
                 "IOS Photos", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) { e.Cancel = true; return; }
