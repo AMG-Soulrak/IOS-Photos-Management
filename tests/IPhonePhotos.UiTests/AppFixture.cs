@@ -29,6 +29,9 @@ public class AppFixture : IDisposable
         CopyDir(FindAppOutput(), bin);
         Directory.CreateDirectory(Photos);
         for (var i = 1; i <= 6; i++) WriteJpeg(Path.Combine(Photos, $"IMG_{i:0000}.jpg"), (byte)(40 * i));
+        // Solo en local: IPHOTOS_UI_VIDEOS=<vídeo1;vídeo2> copia esos vídeos a la biblioteca para ver la pestaña Vídeos.
+        foreach (var v in (Environment.GetEnvironmentVariable("IPHOTOS_UI_VIDEOS") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+            File.Copy(v, Path.Combine(Photos, Path.GetFileName(v)), true);
 
         App = Application.Launch(new ProcessStartInfo(Path.Combine(bin, "IPhonePhotos.exe"), $"--dest \"{Photos}\" {extraArgs}") { UseShellExecute = false });
         Main = App.GetMainWindow(Automation, TimeSpan.FromSeconds(30)) ?? throw new InvalidOperationException("La ventana principal no abrió.");

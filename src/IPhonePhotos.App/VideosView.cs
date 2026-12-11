@@ -77,8 +77,7 @@ public sealed class VideosView : UserControl
                     using var grabber = new LiveFrameGrabber();
                     await grabber.OpenAsync(path);
                     card.Info.Text = $"{Duration(grabber.Duration)} · {Format.Bytes(v.Size)}";
-                    var frame = await grabber.GrabAsync(TimeSpan.FromSeconds(Math.Min(1, grabber.Duration.TotalSeconds / 2)), 220);
-                    card.Image.Source = frame;
+                    card.Image.Source = await grabber.GrabAsync(TimeSpan.FromSeconds(Math.Min(1, grabber.Duration.TotalSeconds / 2)), 220);
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or IOException)
                 {

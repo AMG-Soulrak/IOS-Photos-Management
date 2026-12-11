@@ -158,6 +158,11 @@ public class ShellTests : IClassFixture<AppFixture>
         {
             ById(tab)!.Patterns.SelectionItem.Pattern.Select();
             Thread.Sleep(400);
+            if (tab == "ReviewTabVideos" && ById("VideosLoad", 2) is { IsEnabled: true } load)
+            {
+                load.AsButton().Invoke();
+                Thread.Sleep(14000); // abrir cada vídeo (hasta 10 s si Windows no puede) y sacar el fotograma tarda
+            }
             FlaUI.Core.Capturing.Capture.Element(_f.Main).ToFile(System.IO.Path.Combine(dir, $"revisar-{tab}.png"));
         }
         ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();

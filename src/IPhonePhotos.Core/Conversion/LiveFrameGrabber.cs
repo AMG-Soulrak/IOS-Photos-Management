@@ -17,6 +17,7 @@ public sealed class LiveFrameGrabber : IDisposable
     private static readonly TimeSpan SeekWait = TimeSpan.FromMilliseconds(250);
     private readonly Dispatcher _dispatcher;
     private MediaPlayer? _player;
+    private int _rotation;
 
     public int Width { get; private set; }
     public int Height { get; private set; }
@@ -36,6 +37,7 @@ public sealed class LiveFrameGrabber : IDisposable
 
     public Task OpenAsync(string path) => _dispatcher.InvokeAsync(async () =>
     {
+        _rotation = IPhonePhotos.Core.Organize.CaptureDate.ReadRotation(path); // el reproductor ignora el giro que marca el iPhone
         var opened = new TaskCompletionSource();
         var player = new MediaPlayer { ScrubbingEnabled = true, IsMuted = true };
         player.MediaOpened += (_, _) => opened.TrySetResult();
@@ -65,8 +67,10 @@ public sealed class LiveFrameGrabber : IDisposable
         using (var dc = visual.RenderOpen()) dc.DrawVideo(player, new Rect(0, 0, w, h));
         var bitmap = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(visual);
-        bitmap.Freeze();
-        return (BitmapSource)bitmap;
+        BitmapSource result = bitmap;
+        if (_rotation != 0) result = new TransformedBitmap(bitmap, new RotateTransform(_rotation));
+        result.Freeze();
+        return result;
     }).Task.Unwrap();
 
     public static void SaveJpeg(BitmapSource frame, string dest, int quality = 92)
