@@ -482,6 +482,7 @@ public partial class MainWindow : Window
         var ready = !_busy && DeviceCombo.SelectedItem is DeviceDescriptor && !string.IsNullOrWhiteSpace(DestBox.Text);
         DownloadButton.IsEnabled = ready;
         CompareButton.IsEnabled = ready;
+        SmokeButton.IsEnabled = ready; // sin dispositivo no hace nada: mejor que se vea desactivado
         VerifyButton.IsEnabled = ready;
         // Organizar y limpiar Live Photos trabajan sobre una carpeta ya descargada: no necesitan el iPhone conectado.
         OrganizeCheck.IsEnabled = !_busy;

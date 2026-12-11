@@ -148,6 +148,29 @@ public class ShellTests : IClassFixture<AppFixture>
         ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
     }
 
+    /// <summary>Solo con IPHOTOS_UI_CAPTURES: capturas de Revisar (cada pestaña) y de la ventana de copia, para revisarlas a ojo.</summary>
+    [Fact]
+    public void Capturas_de_Revisar_y_de_la_ventana_de_copia()
+    {
+        if (Environment.GetEnvironmentVariable("IPHOTOS_UI_CAPTURES") is not { Length: > 0 } dir) return;
+        ById("NavReview")!.Patterns.SelectionItem.Pattern.Select();
+        foreach (var tab in new[] { "ReviewTabDuplicates", "ReviewTabDiscard", "ReviewTabPeople", "ReviewTabVideos" })
+        {
+            ById(tab)!.Patterns.SelectionItem.Pattern.Select();
+            Thread.Sleep(400);
+            FlaUI.Core.Capturing.Capture.Element(_f.Main).ToFile(System.IO.Path.Combine(dir, $"revisar-{tab}.png"));
+        }
+        ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
+        ById("ShellDownload")!.AsButton().Invoke();
+        var copy = FlaUI.Core.Tools.Retry.WhileNull(
+            () => _f.Main.FindFirstDescendant(c => c.ByControlType(ControlType.Window).And(c.ByAutomationId("DownloadWindow")))?.AsWindow()
+                  ?? _f.Main.FindFirstDescendant(c => c.ByControlType(ControlType.Window))?.AsWindow(), TimeSpan.FromSeconds(10)).Result;
+        if (copy == null) return;
+        Thread.Sleep(800);
+        FlaUI.Core.Capturing.Capture.Element(copy).ToFile(System.IO.Path.Combine(dir, "ventana-copia.png"));
+        copy.Close();
+    }
+
     [Fact]
     public void La_barra_lateral_cambia_de_seccion_y_vuelve_a_Inicio()
     {
