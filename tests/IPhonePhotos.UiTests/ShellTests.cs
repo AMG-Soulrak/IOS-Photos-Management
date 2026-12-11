@@ -161,6 +161,15 @@ public class ShellTests : IClassFixture<AppFixture>
             FlaUI.Core.Capturing.Capture.Element(_f.Main).ToFile(System.IO.Path.Combine(dir, $"revisar-{tab}.png"));
         }
         ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
+        // Cuadro de mensaje propio: la pregunta de «Buscar versión nueva» (se contesta «No»: no sale a la red).
+        ById("StartUpdate")!.AsButton().Invoke();
+        var dlg = FlaUI.Core.Tools.Retry.WhileNull(() => _f.Main.ModalWindows.FirstOrDefault(), TimeSpan.FromSeconds(10)).Result;
+        if (dlg != null)
+        {
+            Thread.Sleep(300);
+            FlaUI.Core.Capturing.Capture.Element(dlg).ToFile(System.IO.Path.Combine(dir, "dialogo.png"));
+            dlg.FindFirstDescendant(c => c.ByAutomationId("DialogNo"))!.AsButton().Invoke();
+        }
         ById("ShellDownload")!.AsButton().Invoke();
         var copy = FlaUI.Core.Tools.Retry.WhileNull(
             () => _f.Main.FindFirstDescendant(c => c.ByControlType(ControlType.Window).And(c.ByAutomationId("DownloadWindow")))?.AsWindow()

@@ -25,6 +25,12 @@ public class WelcomeTests : IClassFixture<WelcomeFixture>
         var w = Wizard();
         Assert.NotNull(w);
         Assert.NotNull(In(w!, "WelcomePick"));                       // paso 1: carpeta
+        if (Environment.GetEnvironmentVariable("IPHOTOS_UI_CAPTURES") is { Length: > 0 } dir)
+        {
+            w!.SetForeground();
+            Thread.Sleep(600);
+            FlaUI.Core.Capturing.Capture.Element(w!).ToFile(System.IO.Path.Combine(dir, "bienvenida-paso1.png"));
+        }
         In(w!, "WelcomeNext")!.AsButton().Invoke();
         Assert.NotNull(In(w!, "WelcomeHelp"));                       // paso 2: conectar
         In(w!, "WelcomeNext")!.AsButton().Invoke();
