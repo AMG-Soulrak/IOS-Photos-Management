@@ -205,15 +205,17 @@ public sealed class StartView : UserControl
 
     private void AddTip(string text, string? action, Action? onClick)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
-        row.Children.Add(new TextBlock { Text = "• " + text, VerticalAlignment = VerticalAlignment.Center });
+        var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2), LastChildFill = true };
+        var label = new TextBlock { Text = "• " + text, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
         if (action != null)
         {
             var b = new Button { Content = action, Margin = new Thickness(12, 0, 0, 0), Padding = new Thickness(10, 3, 10, 3) };
             b.SetResourceReference(StyleProperty, "TextButton");
             b.Click += (_, _) => onClick!();
+            DockPanel.SetDock(b, Dock.Right);
             row.Children.Add(b);
         }
+        row.Children.Add(label); // el último ocupa el resto y parte las líneas largas
         _tips.Children.Add(row);
     }
 }

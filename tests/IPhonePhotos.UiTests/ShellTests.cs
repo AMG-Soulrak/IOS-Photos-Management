@@ -97,6 +97,58 @@ public class ShellTests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public void Ayuda_de_conexion_abre_con_su_comprobacion_y_sus_botones()
+    {
+        ById("ShellHelp")!.AsButton().Invoke();
+        var help = FlaUI.Core.Tools.Retry.WhileNull(
+            () => _f.Main.FindFirstDescendant(c => c.ByControlType(ControlType.Window).And(c.ByName("Conectar tu iPhone o iPad")))?.AsWindow(), // ventana con dueño: cuelga de la principal
+            TimeSpan.FromSeconds(10)).Result;
+        Assert.NotNull(help);
+        try
+        {
+            Assert.NotNull(help!.FindFirstDescendant(c => c.ByControlType(ControlType.Button).And(c.ByName("Reintentar"))));
+            Assert.NotNull(help.FindFirstDescendant(c => c.ByControlType(ControlType.Button).And(c.ByName("Diagnóstico"))));
+        }
+        finally { help!.Close(); }
+    }
+
+    [Fact]
+    public void A_960x700_los_botones_principales_caben_en_la_ventana()
+    {
+        ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
+        _f.Main.Patterns.Window.Pattern.SetWindowVisualState(WindowVisualState.Normal);
+        _f.Main.Patterns.Transform.Pattern.Resize(960, 700);
+        Thread.Sleep(400);
+        var win = _f.Main.BoundingRectangle;
+        foreach (var id in new[] { "NavStart", "NavAlbum", "NavReview", "ShellDownload", "ShellHelp", "StartCopy" })
+        {
+            var r = ById(id)!.BoundingRectangle;
+            Assert.True(r.Width > 0 && r.Left >= win.Left && r.Right <= win.Right, $"{id} se sale por los lados a 960×700 ({r} en {win})");
+        }
+        if (Environment.GetEnvironmentVariable("IPHOTOS_UI_CAPTURES") is { Length: > 0 } startDir)
+        {
+            FlaUI.Core.Capturing.Capture.Element(_f.Main).ToFile(System.IO.Path.Combine(startDir, "inicio-960x700.png"));
+            ById("ShellTheme")!.AsButton().Invoke(); // el otro modo, para revisar los dos
+            Thread.Sleep(300);
+            FlaUI.Core.Capturing.Capture.Element(_f.Main).ToFile(System.IO.Path.Combine(startDir, "inicio-960x700-otro-modo.png"));
+            ById("ShellTheme")!.AsButton().Invoke();
+        }
+        GoAlbum();
+        Thread.Sleep(300);
+        foreach (var id in new[] { "AlbumKind", "AlbumFilter", "AlbumByDate", "AlbumByPlace" })
+        {
+            var r = ById(id)!.BoundingRectangle;
+            Assert.True(r.Width > 0 && r.Right <= win.Right, $"{id} se sale por la derecha a 960×700 ({r} en {win})");
+        }
+        // Los botones de selección no deben quedar recortados por los filtros (pasó al añadir el filtro de tipo).
+        var select = ById("AlbumSelectAll")!.BoundingRectangle;
+        Assert.True(select.Width >= 100, $"«Seleccionar todas» sale recortado a 960×700 ({select.Width} px)");
+        if (Environment.GetEnvironmentVariable("IPHOTOS_UI_CAPTURES") is { Length: > 0 } dir)
+            FlaUI.Core.Capturing.Capture.Element(_f.Main).ToFile(System.IO.Path.Combine(dir, "album-960x700.png"));
+        ById("NavStart")!.Patterns.SelectionItem.Pattern.Select();
+    }
+
+    [Fact]
     public void La_barra_lateral_cambia_de_seccion_y_vuelve_a_Inicio()
     {
         foreach (var id in new[] { "NavReview", "NavAlbum", "NavStart" })

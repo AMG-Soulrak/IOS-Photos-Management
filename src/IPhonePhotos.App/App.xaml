@@ -112,8 +112,12 @@
                         <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}">
+                            <!-- Estilo vacío: el texto del botón hereda su Foreground (OnAccent en el principal) en vez del
+                                 color de texto general (Label), que dejaba el botón azul con 2,4:1 de contraste -->
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                              TextElement.Foreground="{TemplateBinding Foreground}">
+                                <ContentPresenter.Resources><Style TargetType="TextBlock"/></ContentPresenter.Resources>
+                            </ContentPresenter>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">

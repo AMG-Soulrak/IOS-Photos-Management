@@ -41,6 +41,23 @@
                 <TextBlock Text="Álbum" Style="{StaticResource LargeTitle}"/>
                 <TextBlock x:Name="StatusText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,2,12,0"
                            Text="Cargando…" AutomationProperties.AutomationId="AlbumStatus" AutomationProperties.LiveSetting="Polite"/>
+                <!-- Filtros debajo del título: al lado no cabían a 960 px y apretaban el texto -->
+                <WrapPanel Margin="0,8,0,0">
+            <ComboBox x:Name="AlbumKind" AutomationProperties.Name="Filtrar por tipo" Width="170" Margin="0,0,8,0" SelectedIndex="0"
+                      ToolTip="Filtra las fotos por tipo: con o sin lugar, capturas, Live Photos" AutomationProperties.AutomationId="AlbumKind">
+                <ComboBoxItem Content="Cualquier tipo"/>
+                <ComboBoxItem Content="Con lugar (GPS)"/>
+                <ComboBoxItem Content="Sin lugar (GPS)"/>
+                <ComboBoxItem Content="Capturas de pantalla"/>
+                <ComboBoxItem Content="Live Photos"/>
+            </ComboBox>
+            <ComboBox x:Name="AlbumFilter" AutomationProperties.Name="Filtrar fotos" Width="170" Margin="0,0,8,0" SelectedIndex="0"
+                      ToolTip="Filtra las fotos según estén o no en un álbum" AutomationProperties.AutomationId="AlbumFilter">
+                <ComboBoxItem Content="Todas las fotos"/>
+                <ComboBoxItem Content="Con álbum"/>
+                <ComboBoxItem Content="Sin álbum asociado"/>
+            </ComboBox>
+                </WrapPanel>
                 <WrapPanel Margin="0,4,0,0">
                     <Button x:Name="SelectAllButton" Content="Seleccionar todas" Style="{StaticResource TextButton}" Padding="0,3,12,3"
                             Click="OnSelectAll" AutomationProperties.AutomationId="AlbumSelectAll"/>
@@ -56,22 +73,6 @@
                             Click="OnDiscardSelected" AutomationProperties.AutomationId="AlbumDiscard"
                             ToolTip="Las aparta a la carpeta «_Descartadas» (no se borran)"/>
                 </WrapPanel>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-            <ComboBox x:Name="AlbumKind" AutomationProperties.Name="Filtrar por tipo" Width="170" Margin="0,0,8,0" SelectedIndex="0"
-                      ToolTip="Filtra las fotos por tipo: con o sin lugar, capturas, Live Photos" AutomationProperties.AutomationId="AlbumKind">
-                <ComboBoxItem Content="Cualquier tipo"/>
-                <ComboBoxItem Content="Con lugar (GPS)"/>
-                <ComboBoxItem Content="Sin lugar (GPS)"/>
-                <ComboBoxItem Content="Capturas de pantalla"/>
-                <ComboBoxItem Content="Live Photos"/>
-            </ComboBox>
-            <ComboBox x:Name="AlbumFilter" AutomationProperties.Name="Filtrar fotos" Width="170" Margin="0,0,8,0" SelectedIndex="0"
-                      ToolTip="Filtra las fotos según estén o no en un álbum" AutomationProperties.AutomationId="AlbumFilter">
-                <ComboBoxItem Content="Todas las fotos"/>
-                <ComboBoxItem Content="Con álbum"/>
-                <ComboBoxItem Content="Sin álbum asociado"/>
-            </ComboBox>
             </StackPanel>
             <Button x:Name="ByDateButton" Grid.Column="2" Content="Por fecha" VerticalAlignment="Top" Style="{StaticResource PrimaryButton}"
                     Click="OnByDate" AutomationProperties.AutomationId="AlbumByDate"/>
