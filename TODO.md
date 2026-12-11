@@ -58,7 +58,7 @@ Medido con `dotnet test --filter Category=Perf` (datos sintéticos, PC de 24 hil
 
 ## Calidad
 
-- [ ] No hay pruebas automáticas de interfaz (filtros, multiselección, arrastre, Personas, Descartar, Repetidas).
+- [ ] Pruebas de interfaz (v1.8, `tests/IPhonePhotos.UiTests`, FlaUI, `Category=Ui`, 4 en verde en local): apertura y carga del álbum, «Ampliar» + Esc, nombres accesibles y cambio de sección de la barra lateral. **Faltan:** asistente de conexión con dispositivo simulado (la app aún no permite inyectar uno), contraste del modo oscuro, orden de Tab, selección ✓ + «Mover a álbum», filtros, arrastre, Personas, Descartar, Repetidas. La CI de GitHub aún no las ha ejecutado.
 - [ ] Sin probar: iPhone real (WPD/AFC), copia de seguridad con datos reales, teclado real, modo oscuro, DPI, instalador, rutas > 260 caracteres, «Organizar por lugar» de principio a fin (con fotos con GPS), detección de documentos con fotos reales, bibliotecas de 5.000+ fotos reales.
 - [ ] Core depende de WPF (`UseWPF`). La regla «una operación a la vez» ya vive en Core (`LibraryGate`); en la interfaz solo quedan las dos líneas que piden el turno y muestran el mensaje en el estado de cada página (9 sitios). No se ha tocado en v1.7: juntarlas solo movería esas dos líneas.
 - [x] Prueba inestable diagnosticada y arreglada: con la CPU saturada fallaba ~1 de cada 3 ejecuciones completas por una carrera de LiteDB al crear por primera vez el mapeo de `FileRecord` («Member RelativePath not found on BsonMapper»; afectaba a cualquier prueba que abriese el manifiesto). `ManifestStore` lo precalienta en un constructor estático. Tras el arreglo: 0 fallos en 16 ejecuciones con carga (antes 4 de 12 y 3 de 14). Sin prueba determinista propia: la carrera depende del reparto de hilos.

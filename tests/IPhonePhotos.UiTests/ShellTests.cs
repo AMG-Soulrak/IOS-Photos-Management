@@ -1,0 +1,70 @@
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
+using FlaUI.Core.Input;
+using FlaUI.Core.WindowsAPI;
+using Xunit;
+
+namespace IPhonePhotos.UiTests;
+
+[Trait("Category", "Ui")]
+public class ShellTests : IClassFixture<AppFixture>
+{
+    private readonly AppFixture _f;
+    public ShellTests(AppFixture f) => _f = f;
+
+    private AutomationElement? ById(string id, int seconds = 15)
+        => FlaUI.Core.Tools.Retry.WhileNull(() => _f.Main.FindFirstDescendant(c => c.ByAutomationId(id)), TimeSpan.FromSeconds(seconds)).Result;
+
+    [Fact]
+    public void Abre_y_el_album_carga_las_fotos_de_la_carpeta()
+    {
+        Assert.Equal("IOS Photos", _f.Main.Title);
+        Assert.NotNull(ById("NavAlbum"));
+        var status = ById("AlbumStatus");
+        Assert.NotNull(status);
+        // «Cargando…» pasa a un recuento cuando termina de leer la carpeta.
+        Assert.True(FlaUI.Core.Tools.Retry.WhileTrue(() => status!.Name.StartsWith("Cargando"), TimeSpan.FromSeconds(30)).Success,
+            "El álbum se quedó en «Cargando…»");
+    }
+
+    [Fact]
+    public void Ampliar_abre_la_vista_grande_y_Esc_la_cierra()
+    {
+        var thumbs = FlaUI.Core.Tools.Retry.WhileEmpty(() => _f.Main.FindAllDescendants(c => c.ByName("Fotos")), TimeSpan.FromSeconds(30)).Result;
+        Assert.NotEmpty(thumbs ?? Array.Empty<AutomationElement>());
+        var expand = FlaUI.Core.Tools.Retry.WhileNull(
+            () => _f.Main.FindFirstDescendant(c => c.ByControlType(ControlType.Button).And(c.ByName("Ampliar", FlaUI.Core.Definitions.PropertyConditionFlags.MatchSubstring))),
+            TimeSpan.FromSeconds(30)).Result;
+        Assert.NotNull(expand);
+                expand!.AsButton().Invoke();
+        Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => _f.Main.ModalWindows.Length > 0, TimeSpan.FromSeconds(10)).Success,
+            "La vista grande no se abrió.");
+        Keyboard.Press(VirtualKeyShort.ESCAPE);
+        Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => _f.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10)).Success,
+            "Esc no cerró la vista grande.");
+    }
+
+    [Fact]
+    public void Los_botones_de_la_barra_lateral_tienen_nombre_accesible()
+    {
+        foreach (var id in new[] { "NavAlbum", "NavDuplicates", "NavPeople", "NavDiscard", "ShellDownload", "ShellHelp", "ShellTheme", "ShellFolder" })
+        {
+            var el = ById(id);
+            Assert.NotNull(el);
+            Assert.False(string.IsNullOrWhiteSpace(el!.Name), $"{id} no tiene nombre accesible");
+        }
+    }
+    [Fact]
+    public void La_barra_lateral_cambia_de_seccion_y_vuelve_al_album()
+    {
+        foreach (var id in new[] { "NavDuplicates", "NavPeople", "NavDiscard", "NavAlbum" })
+        {
+            var el = ById(id);
+            Assert.NotNull(el);
+            el!.Patterns.SelectionItem.Pattern.Select();
+            Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => el.Patterns.SelectionItem.Pattern.IsSelected.Value, TimeSpan.FromSeconds(5)).Success,
+                $"{id} no quedó seleccionado");
+        }
+        Assert.NotNull(ById("AlbumStatus"));
+    }
+}
