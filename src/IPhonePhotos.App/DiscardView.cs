@@ -119,7 +119,7 @@ public sealed class DiscardView : UserControl
         var image = new Image { Width = 170, Height = 170, Stretch = Stretch.UniformToFill };
         var label = new TextBlock
         {
-            Text = c.Kind == DiscardKind.Screenshot ? "Captura" : "¿Documento?", FontSize = 12, Margin = new Thickness(6, 2, 6, 4),
+            Text = c.Kind == DiscardKind.Screenshot ? "Captura" : c.Receipt ? "¿Recibo?" : "¿Documento?", FontSize = 12, Margin = new Thickness(6, 2, 6, 4),
             Foreground = (Brush)Application.Current.FindResource("Muted")
         };
         var frame = new Border

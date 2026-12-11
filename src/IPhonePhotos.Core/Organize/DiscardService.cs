@@ -11,7 +11,7 @@ namespace IPhonePhotos.Core.Organize;
 public enum DiscardKind { Screenshot, Document }
 
 /// <summary>Una foto que probablemente sobra (captura de pantalla o foto de un papel/ticket) y por qué se sospecha.</summary>
-public sealed record DiscardCandidate(AlbumItem Item, DiscardKind Kind, string Reason);
+public sealed record DiscardCandidate(AlbumItem Item, DiscardKind Kind, string Reason, bool Receipt = false);
 
 /// <summary>
 /// Busca fotos «fuera de contexto». Las CAPTURAS de pantalla se reconocen con bastante seguridad: el iPhone las guarda como PNG
@@ -24,11 +24,14 @@ public sealed record DiscardCandidate(AlbumItem Item, DiscardKind Kind, string R
 public sealed class DiscardService
 {
     public const string Folder = "_Descartadas";
-    private const int Version = 1;
+    private const int Version = 2;
     private readonly ActivityLog _log;
     public DiscardService(ActivityLog log) => _log = log;
 
-    private sealed record DocStats(double Light, double Dark, double Saturation, int Version = Version);
+    private sealed record DocStats(double Light, double Dark, double Saturation, int Version = Version, double Aspect = 1);
+
+    /// <summary>Un ticket de compra es largo y estrecho: al menos 1,7 veces más alto que ancho.</summary>
+    public const double ReceiptAspect = 1.7;
 
     public static List<DiscardCandidate> Find(string root, IReadOnlyList<AlbumItem> items, IProgress<(int Done, int Total)>? progress, CancellationToken ct)
     {
@@ -56,7 +59,9 @@ public sealed class DiscardService
             var key = Album.Key(item.Media);
             var stats = cache.GetOrAdd(key, _ => Measure(Path.Combine(root, item.Media.RelativePath)) ?? new DocStats(0, 0, 1));
             if (IsDocument(stats))
-                found.Add(new DiscardCandidate(item, DiscardKind.Document, $"Parece un documento o ticket ({stats.Light:P0} fondo claro, casi sin color)"));
+                found.Add(stats.Aspect >= ReceiptAspect
+                    ? new DiscardCandidate(item, DiscardKind.Document, $"Parece un recibo o ticket (largo y estrecho, {stats.Light:P0} fondo claro)", Receipt: true)
+                    : new DiscardCandidate(item, DiscardKind.Document, $"Parece un documento o ticket ({stats.Light:P0} fondo claro, casi sin color)"));
             var n = Interlocked.Increment(ref done);
             if (n % 50 == 0) progress?.Report((n, rest.Count));
         });
@@ -98,7 +103,7 @@ public sealed class DiscardService
                 else if (luma < 90) dark++;
                 sat += max == 0 ? 0 : (max - min) / (double)max;
             }
-            return new DocStats((double)light / n, (double)dark / n, sat / n);
+            return new DocStats((double)light / n, (double)dark / n, sat / n, Version, (double)h / w);
         }
         catch { return null; } // no se puede leer: no se sospecha de ella
     }
