@@ -10,6 +10,9 @@ public partial class App : Application
     /// <summary>Opciones de arranque (útiles para pruebas): --source-folder &lt;carpeta&gt; y --dest &lt;carpeta&gt;.</summary>
     public static string? SourceFolderArg { get; private set; }
     public static string? DestArg { get; private set; }
+
+    /// <summary>--welcome: enseña el asistente de primera vez aunque haya carpeta o ya se haya visto (para pruebas).</summary>
+    public static bool ForceWelcome { get; private set; }
     public static string? BackupFolderArg { get; private set; }
 
     /// <summary>Técnicas de conexión: todas (el selector usa la mejor) o una carpeta local con --source-folder.</summary>
@@ -26,6 +29,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        ForceWelcome = e.Args.Contains("--welcome");
         for (var i = 0; i < e.Args.Length - 1; i++)
         {
             if (e.Args[i] == "--source-folder") SourceFolderArg = e.Args[i + 1];

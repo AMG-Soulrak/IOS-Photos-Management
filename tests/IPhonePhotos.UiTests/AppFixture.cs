@@ -12,7 +12,7 @@ namespace IPhonePhotos.UiTests;
 /// Lanza IPhonePhotos.exe desde una copia en una carpeta temporal (así iphotos.settings.json no toca el de la compilación)
 /// con una biblioteca de fotos sintética. Sin iPhone. Hace falta un escritorio interactivo (en CI, windows-latest lo tiene).
 /// </summary>
-public sealed class AppFixture : IDisposable
+public class AppFixture : IDisposable
 {
     public string Root { get; } = Path.Combine(Path.GetTempPath(), "iphotos-ui-" + Guid.NewGuid().ToString("N")[..8]);
     public string Photos => Path.Combine(Root, "fotos");
@@ -20,7 +20,9 @@ public sealed class AppFixture : IDisposable
     public UIA3Automation Automation { get; } = new();
     public Window Main { get; }
 
-    public AppFixture()
+    public AppFixture() : this("") { }
+
+    protected AppFixture(string extraArgs)
     {
         var bin = Path.Combine(Root, "app");
         Directory.CreateDirectory(bin);
@@ -28,7 +30,7 @@ public sealed class AppFixture : IDisposable
         Directory.CreateDirectory(Photos);
         for (var i = 1; i <= 6; i++) WriteJpeg(Path.Combine(Photos, $"IMG_{i:0000}.jpg"), (byte)(40 * i));
 
-        App = Application.Launch(new ProcessStartInfo(Path.Combine(bin, "IPhonePhotos.exe"), $"--dest \"{Photos}\"") { UseShellExecute = false });
+        App = Application.Launch(new ProcessStartInfo(Path.Combine(bin, "IPhonePhotos.exe"), $"--dest \"{Photos}\" {extraArgs}") { UseShellExecute = false });
         Main = App.GetMainWindow(Automation, TimeSpan.FromSeconds(30)) ?? throw new InvalidOperationException("La ventana principal no abrió.");
     }
 

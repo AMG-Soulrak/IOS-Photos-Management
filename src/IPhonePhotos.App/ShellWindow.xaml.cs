@@ -107,9 +107,9 @@ public partial class ShellWindow : Window
 
     private void ShowWelcomeIfFirstTime()
     {
-        if (!string.IsNullOrEmpty(App.SourceFolderArg) || !string.IsNullOrEmpty(App.DestArg)) return; // arranque de pruebas o automático
+        if (!App.ForceWelcome && (!string.IsNullOrEmpty(App.SourceFolderArg) || !string.IsNullOrEmpty(App.DestArg))) return; // arranque de pruebas o automático
         var settings = PortableSettings.Load();
-        if (!WelcomeWindow.ShouldShow(settings, _folder)) return;
+        if (!App.ForceWelcome && !WelcomeWindow.ShouldShow(settings, _folder)) return;
         var w = new WelcomeWindow(settings, _folder) { Owner = this };
         w.ShowDialog();
         _folder = LibraryFolder();
