@@ -29,7 +29,11 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=IPhonePhotos-Setup-{#AppVersion}
+#ifdef Personal
+  OutputBaseFilename=IPhonePhotos-Setup-{#AppVersion}-personal
+#else
+  OutputBaseFilename=IPhonePhotos-Setup-{#AppVersion}
+#endif
 Compression=lzma2/ultra64
 LZMAUseSeparateProcess=yes
 SolidCompression=yes
@@ -52,6 +56,11 @@ Source: "{#Dist}\iphotos.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Dist}\LEEME.txt"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "{#Dist}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Dist}\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
+
+#ifdef Personal
+; Solo uso personal: licencia «non-commercial research only». Nunca se sube a GitHub.
+Source: "{#Dist}\onnx\*"; DestDir: "{app}\onnx"; Flags: ignoreversion
+#endif
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\IPhonePhotos.exe"

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO.Compression;
 using System.Net.Http;
 using IPhonePhotos.Core.Manifest;
@@ -26,13 +26,24 @@ public sealed class PlaceFinder
 
     public static string DataPath(string root) => Path.Combine(ManifestStore.MetaFolder(root), "places", EntryName);
 
-    /// <summary>Null si todavía no se han descargado los nombres de lugares.</summary>
+    /// <summary>Usa la lista descargada si existe; si no, la que va dentro de la app (cities15000.zip, CC BY 4.0).</summary>
     public static PlaceFinder? Load(string root)
     {
         var path = DataPath(root);
-        if (!File.Exists(path)) return null;
+        if (File.Exists(path)) return Parse(File.ReadLines(path));
+        using var res = typeof(PlaceFinder).Assembly.GetManifestResourceStream("cities15000.zip");
+        if (res == null) return null;
+        using var archive = new ZipArchive(res);
+        using var reader = new StreamReader(archive.GetEntry(EntryName)!.Open());
+        return Parse(Lines(reader));
+    }
+
+    private static IEnumerable<string> Lines(StreamReader r) { string? l; while ((l = r.ReadLine()) != null) yield return l; }
+
+    private static PlaceFinder Parse(IEnumerable<string> lines)
+    {
         var finder = new PlaceFinder();
-        foreach (var line in File.ReadLines(path))
+        foreach (var line in lines)
         {
             var c = line.Split('\t'); // 1 = nombre, 4 = latitud, 5 = longitud
             if (c.Length < 6 || (c.Length > 7 && NotACity.Contains(c[7])) || !double.TryParse(c[4], NumberStyles.Float, CultureInfo.InvariantCulture, out var lat)

@@ -55,4 +55,4 @@ Desde la v1.5 **no** se incluyen las herramientas `.exe` del paquete (`idevicein
 
 ## Datos descargados a petición del usuario
 
-- **GeoNames** (`cities15000.zip`, para poner nombre a los lugares): CC BY 4.0, © GeoNames (<https://www.geonames.org>). Solo se descarga si el usuario pulsa el botón correspondiente.
+- **GeoNames** (`cities15000.zip`, para poner nombre a los lugares): CC BY 4.0, © GeoNames (<https://www.geonames.org>). Va incluido dentro de la app (`cities15000.zip`, sin modificar).

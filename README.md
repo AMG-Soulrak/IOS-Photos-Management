@@ -1,4 +1,4 @@
-# IOS Photos · Fotos del iPhone al PC
+﻿# IOS Photos · Fotos del iPhone al PC
 
 Programa personal para **Windows** que copia las fotos y vídeos de un iPhone o iPad al PC, **se puede cortar y reanudar**, comprueba lo copiado y ayuda a ordenarlo (álbumes, repetidas, descartes, personas). **Solo lee del iPhone: nunca borra ni escribe nada en él** (desde la v1.5).
 
@@ -40,7 +40,7 @@ La app reconoce que el mismo iPhone visto de varias formas es un único aparato 
 
 ## Qué sale a la red
 
-**Nada, salvo una cosa que pides tú:** el botón para poner nombre a los lugares descarga `cities15000.zip` de **GeoNames** (HTTPS, CC BY 4.0). No sube fotos ni datos. No hay telemetría ni comprobación de actualizaciones. No pide ni guarda credenciales de Apple.
+**Nada.** La lista de ciudades `cities15000.zip` de **GeoNames** (CC BY 4.0) va dentro de la app. No sube fotos ni datos. No hay telemetría ni comprobación de actualizaciones. No pide ni guarda credenciales de Apple.
 
 ## Personas (datos biométricos)
 
@@ -54,13 +54,13 @@ Las huellas faciales son **datos sensibles** (RGPD, art. 9), también las de otr
 
 ### Cómo obtener los modelos
 
-Los modelos de caras **no vienen con la app**: el detector SCRFD (insightface) es «non-commercial research only». Copia en `%LOCALAPPDATA%\IPhonePhotos\models\`:
+Los modelos de caras **no vienen con la versión pública**: el detector SCRFD (insightface) es «non-commercial research only». Copia en `%LOCALAPPDATA%\IPhonePhotos\models\`:
 
 - `scrfd_2.5g_kps.onnx` (paquete NuGet `FaceAiSharp.Models.Scrfd.2dot5g_kps`),
 - un `arcface*.onnx` (paquete `FaceAiSharp.Models.ArcFace.LResNet100E-IR-int8`),
 - `open_closed_eye.onnx` (paquete `FaceAiSharp.Models.OpenVino.open-closed-eye-0001`, para valorar ojos en repetidas).
 
-Si compilas el proyecto, NuGet los deja en `bin\...\onnx\` y la app también los busca ahí. Lee la licencia de cada modelo antes de usarlo. Sin modelos, Personas dice qué falta y dónde ponerlo; las repetidas funcionan sin valorar caras.
+**Instalador personal:** `.\build-installer.ps1 -Personal` genera `dist\IPhonePhotos-Setup-<versión>-personal.exe` con los modelos dentro (`{app}\onnx`). Es solo para uso propio: **no se sube a GitHub ni se comparte** por la licencia. Si compilas el proyecto, NuGet los deja en `bin\...\onnx\` y la app también los busca ahí. Lee la licencia de cada modelo antes de usarlo. Sin modelos, Personas dice qué falta y dónde ponerlo; las repetidas funcionan sin valorar caras.
 
 ## Línea de comandos
 

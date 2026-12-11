@@ -1,4 +1,4 @@
-FOTOS DEL IPHONE AL PC  (IOS Photos 1.6)
+﻿FOTOS DEL IPHONE AL PC  (IOS Photos 1.6)
 =========================================
 
 Copia todas las fotos y vídeos de un iPhone o iPad a tu PC con Windows.
@@ -76,13 +76,13 @@ ORDENAR (barra lateral de la ventana principal)
   zoom con la rueda o + y -, flechas para pasar de foto, F11 pantalla completa, Esc cerrar.
 - Personas: viene desactivado. Analiza caras (datos biométricos, también de otras
   personas) solo en tu PC y guarda esos datos fuera de la carpeta de fotos. Tiene un botón
-  para borrarlos todos. Necesita los modelos de caras, que no vienen con la aplicación
-  (ver README.md).
+  para borrarlos todos. Necesita los modelos de caras: vienen solo en el instalador
+  «-personal» (uso personal); en la versión pública hay que ponerlos tú (ver README.md).
 
 QUÉ SALE A INTERNET
 -------------------
-Nada, salvo si pulsas el botón para poner nombre a los lugares: entonces se descarga la
-lista de ciudades de GeoNames (CC BY 4.0). No se envía ninguna foto.
+Nada. La lista de ciudades de GeoNames (CC BY 4.0) va dentro de la aplicación. No hay
+telemetría ni se envía ninguna foto.
 
 DÓNDE SE GUARDA TODO
 --------------------

@@ -1,4 +1,4 @@
-# Genera la versión PORTABLE: un único .exe por programa, con el runtime de .NET incluido
+﻿# Genera la versión PORTABLE: un único .exe por programa, con el runtime de .NET incluido
 # (no hace falta instalar .NET ni tener permisos de administrador en el PC donde se use).
 #
 # Uso:   .\publish.ps1
@@ -7,7 +7,7 @@
 #
 # La versión sale de Directory.Build.props (fuente única). No se incluyen los modelos ONNX de caras ni las herramientas
 # .exe de libimobiledevice (ver Directory.Build.targets).
-param([string]$Version = "", [switch]$ForInstaller)
+param([string]$Version = "", [switch]$ForInstaller, [switch]$WithModels)
 . "$PSScriptRoot\dev-env.ps1"
 
 $root = $PSScriptRoot
@@ -41,7 +41,13 @@ foreach ($proj in @("IPhonePhotos.App", "IPhonePhotos.Cli")) {
 Remove-Item "$root\dist\_tmp" -Recurse -Force
 
 foreach ($doc in @("LEEME.txt", "LICENSE", "THIRD-PARTY-NOTICES.md")) { Copy-Item "$root\$doc" $out -ErrorAction SilentlyContinue }
-if (Get-ChildItem $out -Recurse -Include *.onnx) { throw "No se deben empaquetar modelos ONNX (licencia no comercial)." }
+if ($WithModels) {
+  # SOLO para un instalador personal (no se sube a GitHub): los modelos de insightface son «non-commercial research only».
+  $onnx = Join-Path $root "src\IPhonePhotos.App\bin\Release\net8.0-windows\onnx"
+  if (-not (Test-Path $onnx)) { throw "Faltan los modelos en $onnx (compila la app en Release primero)." }
+  Copy-Item $onnx "$out\onnx" -Recurse
+}
+elseif (Get-ChildItem $out -Recurse -Include *.onnx) { throw "No se deben empaquetar modelos ONNX (licencia no comercial)." }
 Write-Host ""
 Write-Host "Listo: $out" -ForegroundColor Green
 Get-ChildItem $out | Select-Object Name, @{n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table -AutoSize

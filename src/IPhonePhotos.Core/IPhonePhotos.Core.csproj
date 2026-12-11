@@ -17,6 +17,7 @@
     <PackageReference Include="FaceAiSharp.Models.Scrfd.2dot5g_kps" Version="0.20230205.2" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.26.0" />
     <Using Include="System.IO" />
+    <EmbeddedResource Include="Resources\cities15000.zip" LogicalName="cities15000.zip" />
     <!-- Técnica WPD/MTP -->
     <PackageReference Include="MediaDevices" Version="2.0.0" />
     <!-- Técnica AFC (envoltorio de libimobiledevice con sus bibliotecas nativas de Windows) -->

@@ -1,4 +1,4 @@
-# Genera el INSTALADOR: dist\IPhonePhotos-Setup-<version>.exe  (un solo archivo, sin permisos de administrador).
+﻿# Genera el INSTALADOR: dist\IPhonePhotos-Setup-<version>.exe  (un solo archivo, sin permisos de administrador).
 #
 # Uso:   .\build-installer.ps1                 (version por defecto)
 #        .\build-installer.ps1 -Version 1.5.1     (si no se indica, la de Directory.Build.props)
@@ -8,14 +8,15 @@
 # solo para tu usuario, si falta) y 3) compila installer\IPhonePhotos.iss.
 param(
   [string]$Version = "",
-  [switch]$SkipPublish
+  [switch]$SkipPublish,
+  [switch]$Personal   # incluye los modelos de caras: instalador SOLO para uso personal, no se sube a GitHub
 )
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 if (-not $Version) { $Version = ([xml](Get-Content "$root\Directory.Build.props")).Project.PropertyGroup.Version }
 
 if (-not $SkipPublish) {
-  & "$root\publish.ps1" -Version $Version -ForInstaller
+  & "$root\publish.ps1" -Version $Version -ForInstaller -WithModels:$Personal
   if ($LASTEXITCODE -ne 0) { throw "Fallo la publicacion" }
 }
 foreach ($f in @("IPhonePhotos.exe", "iphotos.exe", "LEEME.txt", "LICENSE", "THIRD-PARTY-NOTICES.md")) {
@@ -43,10 +44,11 @@ if (-not $iscc) {
 }
 
 Write-Host "Compilando instalador $Version con $iscc ..." -ForegroundColor Cyan
-& $iscc "/DAppVersion=$Version" "$root\installer\IPhonePhotos.iss"
+$isccArgs = @("/DAppVersion=$Version"); if ($Personal) { $isccArgs += "/DPersonal" }
+& $iscc @isccArgs "$root\installer\IPhonePhotos.iss"
 if ($LASTEXITCODE -ne 0) { throw "Fallo la compilacion del instalador" }
 
-$setup = Join-Path $root "dist\IPhonePhotos-Setup-$Version.exe"
+$setup = Join-Path $root ("dist\IPhonePhotos-Setup-$Version" + $(if ($Personal) { "-personal" } else { "" }) + ".exe")
 Write-Host ""
 Write-Host "Listo: $setup" -ForegroundColor Green
 Get-Item $setup | Select-Object Name, @{n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table -AutoSize

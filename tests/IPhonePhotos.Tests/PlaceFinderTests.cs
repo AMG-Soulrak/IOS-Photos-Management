@@ -1,4 +1,4 @@
-using IPhonePhotos.Core.Manifest;
+﻿using IPhonePhotos.Core.Manifest;
 using IPhonePhotos.Core.Organize;
 using Xunit;
 
@@ -30,5 +30,12 @@ public class PlaceFinderTests
         Assert.Equal("Barcelona", finder.Find(41.3920, 2.1650));
         Assert.Equal("Madrid", finder.Find(40.42, -3.70));
         Assert.Null(finder.Find(0, 0));
+    }
+
+    [Fact]
+    public void Without_a_downloaded_list_the_one_inside_the_app_is_used()
+    {
+        using var sb = new Sandbox();
+        Assert.Equal("Madrid", PlaceFinder.Load(sb.Dest)!.Find(40.42, -3.70));
     }
 }
