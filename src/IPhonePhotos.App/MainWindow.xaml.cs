@@ -137,6 +137,32 @@ public partial class MainWindow : Window
 
     private async void OnDownload(object sender, RoutedEventArgs e) => await RunDownloadAsync(null);
 
+    private async void OnSmoke(object sender, RoutedEventArgs e)
+    {
+        if (DeviceCombo.SelectedItem is not DeviceDescriptor { Id.Length: > 0 } device) return;
+        if (!BeginBusy(null)) return;
+        HideResult();
+        string? folder = null;
+        try
+        {
+            var progress = new Progress<TransferProgress>(OnProgress);
+            var status = new Progress<string>(s => StatusText.Text = s);
+            var report = await Task.Run(() => SmokeTest.RunAsync(_selector, _log, device, progress, status, _cts!.Token));
+            folder = report.Folder;
+            Bar.IsIndeterminate = false;
+            StatusText.Text = report.Ok ? "Prueba de humo: todo bien." : "Prueba de humo: hay algo que revisar.";
+            SummaryText.Text = report.Text;
+            AfterPanel.Visibility = Visibility.Visible;
+        }
+        catch (OperationCanceledException) { StatusText.Text = "Prueba detenida."; }
+        catch (Exception ex) { ShowError(ex, () => { OnSmoke(sender, e); return Task.CompletedTask; }); }
+        finally
+        {
+            EndBusy();
+            try { if (folder != null && Directory.Exists(folder)) Directory.Delete(folder, true); } catch { /* es temporal: el sistema la limpia */ }
+        }
+    }
+
     /// <param name="only">Si no es null, solo se reintentan esas rutas del dispositivo (lista «no copiados»).</param>
     private async Task RunDownloadAsync(IReadOnlySet<string>? only)
     {

@@ -154,6 +154,12 @@ public sealed class TransferEngine
         // Reintentar solo algunos «no copiados»: el resto de pendientes se deja para otra vez.
         var pending = options.OnlyPaths == null ? scan.Pending
             : scan.Pending.Where(p => options.OnlyPaths.Contains(p.Remote.RelativePath)).ToList();
+        if (options.MaxFiles is > 0 and var max && pending.Count > max)
+        {
+            // Reparto uniforme (no los primeros N): así entran fotos, vídeos y sus .AAE de distintos momentos.
+            var all = pending;
+            pending = Enumerable.Range(0, max).Select(i => all[(int)((long)i * all.Count / max)]).ToList();
+        }
         var total = pending.Count;
         var bytesTotal = pending.Sum(p => p.Remote.Size);
         var done = 0;

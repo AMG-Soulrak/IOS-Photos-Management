@@ -21,8 +21,10 @@ internal static class Program
               [--adopt none|fast|deep]             Reutilizar fotos ya presentes en el destino (por defecto: fast)
               [--organize]                         Guarda las fotos nuevas en carpetas Año\Mes
               [--nuevos]                           Guarda las fotos nuevas en la carpeta «Nuevos»
+              [--max N]                            Copia solo N archivos repartidos por toda la lista (prueba de humo)
               [--dry-run]                          Solo muestra qué haría
           iphotos verify <destino> [--deep]        Comprueba lo copiado (--deep relee también el iPhone)
+          iphotos humo [--keep]                    Prueba de humo: copia 20 archivos de muestra a una carpeta temporal y los verifica
           iphotos organize <carpeta> [--apply]     Ordena en Año\Mes las fotos de CUALQUIER carpeta ya descargada (sin --apply solo simula)
           iphotos livephotos <carpeta> [--apply]   Aparta los .MOV de Live Photos a _LivePhotos-MOV (no los borra; sin --apply solo simula)
               (ambos funcionan sin iPhone ni manifiesto; si la carpeta es de esta app, mantienen su control al día)
@@ -91,6 +93,7 @@ internal static class Program
                 "probe" => await ProbeAsync(selector, a, cts.Token),
                 "download" => await DownloadAsync(selector, log, a, cts.Token),
                 "verify" => await VerifyAsync(selector, log, a, cts.Token),
+                "humo" => await SmokeAsync(selector, log, a, cts.Token),
                 "delete" or "probe-delete" => Fail("Eliminado en v1.5: la aplicación ya no borra nada del iPhone. Usa «verify» y borra a mano desde la app Fotos."),
                 "organize" => Organize(log, a, cts.Token),
                 "livephotos" => LivePhotos(log, a, cts.Token),
@@ -200,6 +203,7 @@ internal static class Program
         {
             DestinationRoot = Path.GetFullPath(dest),
             OnlyTechnique = a.Flag("only"),
+            MaxFiles = int.TryParse(a.Flag("max"), out var mx) ? mx : null,
             OrganizeByDate = a.Has("organize"),
             NewFolder = a.Has("nuevos") ? AlbumService.InboxFolder : null,
             AllowSnapshotFallback = !a.Has("no-snapshot"),
@@ -241,6 +245,17 @@ internal static class Program
         if (summary.SnapshotWarning != null) Console.WriteLine($"AVISO: {summary.SnapshotWarning}");
         foreach (var f in summary.FailedFiles) Console.WriteLine($"  ERROR: {f}");
         return summary.Failed == 0 ? 0 : 1;
+    }
+
+    private static async Task<int> SmokeAsync(BackendSelector selector, ActivityLog log, Args a, CancellationToken ct)
+    {
+        var device = PickDevice(selector, a);
+        if (device == null) return 1;
+        var report = await SmokeTest.RunAsync(selector, log, device, null, null, ct);
+        Console.WriteLine(report.Text);
+        if (!a.Has("keep")) try { Directory.Delete(report.Folder, true); } catch { }
+        else Console.WriteLine($"Carpeta temporal conservada: {report.Folder}");
+        return report.Ok ? 0 : 1;
     }
 
     private static async Task<int> VerifyAsync(BackendSelector selector, ActivityLog log, Args a, CancellationToken ct)

@@ -1,4 +1,4 @@
-namespace IPhonePhotos.Core.Models;
+﻿namespace IPhonePhotos.Core.Models;
 
 /// <summary>Identifica un dispositivo (iPhone/iPad) visible por una técnica concreta.</summary>
 public sealed record DeviceDescriptor(
@@ -186,6 +186,9 @@ public sealed class TransferOptions
 
     /// <summary>Si no es null, solo se descargan estas rutas del dispositivo (reintentar uno o varios «no copiados»).</summary>
     public IReadOnlySet<string>? OnlyPaths { get; set; }
+
+    /// <summary>Si no es null, copia solo este número de archivos pendientes, repartidos por toda la lista (prueba de humo).</summary>
+    public int? MaxFiles { get; set; }
 
     /// <summary>Guardar además una copia JPG de cada HEIC en «&lt;destino&gt; (JPG)». Los originales no se tocan.</summary>
     public bool AlsoJpg { get; set; }

@@ -122,6 +122,9 @@
                     Margin="0,0,8,8" Click="OnDownload" AutomationProperties.AutomationId="DownloadButton"/>
             <Button x:Name="StopButton" Content="Detener" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8"
                     IsEnabled="False" Click="OnStop" AutomationProperties.AutomationId="StopButton"/>
+            <Button x:Name="SmokeButton" Content="Prueba de humo (20 archivos)" Style="{StaticResource SecondaryButton}"
+                    Margin="0,0,8,8" Click="OnSmoke" AutomationProperties.AutomationId="SmokeButton"
+                    ToolTip="Copia 20 archivos de muestra a una carpeta temporal, los verifica y te dice si todo funciona. No escribe en tu biblioteca."/>
             <Button x:Name="CompareButton" Content="Ver qué falta" Style="{StaticResource SecondaryButton}"
                     Margin="0,0,8,8" Click="OnCompare" AutomationProperties.AutomationId="CompareButton"/>
             <Button x:Name="VerifyButton" Content="Verificar copias" Style="{StaticResource SecondaryButton}"
