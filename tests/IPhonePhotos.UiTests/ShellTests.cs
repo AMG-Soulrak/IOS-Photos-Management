@@ -15,10 +15,23 @@ public class ShellTests : IClassFixture<AppFixture>
     private AutomationElement? ById(string id, int seconds = 15)
         => FlaUI.Core.Tools.Retry.WhileNull(() => _f.Main.FindFirstDescendant(c => c.ByAutomationId(id)), TimeSpan.FromSeconds(seconds)).Result;
 
+    private void GoAlbum() => ById("NavAlbum")!.Patterns.SelectionItem.Pattern.Select();
+
     [Fact]
-    public void Abre_y_el_album_carga_las_fotos_de_la_carpeta()
+    public void Abre_en_Inicio_con_el_estado_de_la_biblioteca()
     {
         Assert.Equal("IOS Photos", _f.Main.Title);
+        var stats = ById("StartStats");
+        Assert.NotNull(stats);
+        Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => stats!.Name.Contains("6 fotos"), TimeSpan.FromSeconds(30)).Success,
+            "Inicio no muestra el recuento de fotos: " + stats!.Name);
+        Assert.NotNull(ById("StartCopy"));
+    }
+
+    [Fact]
+    public void El_album_carga_las_fotos_de_la_carpeta()
+    {
+        GoAlbum();
         Assert.NotNull(ById("NavAlbum"));
         var status = ById("AlbumStatus");
         Assert.NotNull(status);
@@ -30,6 +43,7 @@ public class ShellTests : IClassFixture<AppFixture>
     [Fact]
     public void Ampliar_abre_la_vista_grande_y_Esc_la_cierra()
     {
+        GoAlbum();
         var thumbs = FlaUI.Core.Tools.Retry.WhileEmpty(() => _f.Main.FindAllDescendants(c => c.ByName("Fotos")), TimeSpan.FromSeconds(30)).Result;
         Assert.NotEmpty(thumbs ?? Array.Empty<AutomationElement>());
         var expand = FlaUI.Core.Tools.Retry.WhileNull(
@@ -47,7 +61,7 @@ public class ShellTests : IClassFixture<AppFixture>
     [Fact]
     public void Los_botones_de_la_barra_lateral_tienen_nombre_accesible()
     {
-        foreach (var id in new[] { "NavAlbum", "NavDuplicates", "NavPeople", "NavDiscard", "ShellDownload", "ShellHelp", "ShellTheme", "ShellFolder" })
+        foreach (var id in new[] { "NavStart", "NavAlbum", "NavDuplicates", "NavPeople", "NavDiscard", "ShellDownload", "ShellHelp", "ShellTheme", "ShellFolder" })
         {
             var el = ById(id);
             Assert.NotNull(el);
@@ -55,9 +69,9 @@ public class ShellTests : IClassFixture<AppFixture>
         }
     }
     [Fact]
-    public void La_barra_lateral_cambia_de_seccion_y_vuelve_al_album()
+    public void La_barra_lateral_cambia_de_seccion_y_vuelve_a_Inicio()
     {
-        foreach (var id in new[] { "NavDuplicates", "NavPeople", "NavDiscard", "NavAlbum" })
+        foreach (var id in new[] { "NavDuplicates", "NavPeople", "NavDiscard", "NavStart" })
         {
             var el = ById(id);
             Assert.NotNull(el);
@@ -65,6 +79,6 @@ public class ShellTests : IClassFixture<AppFixture>
             Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => el.Patterns.SelectionItem.Pattern.IsSelected.Value, TimeSpan.FromSeconds(5)).Success,
                 $"{id} no quedó seleccionado");
         }
-        Assert.NotNull(ById("AlbumStatus"));
+        Assert.NotNull(ById("StartCopy"));
     }
 }

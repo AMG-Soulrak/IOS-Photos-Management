@@ -109,6 +109,10 @@
                               Content="Si no usas «Nuevos»: guardar las fotos nuevas en carpetas Año\Mes (p. ej. 2024\03) según su fecha de captura, en vez de DCIM\100APPLE"
                               AutomationProperties.AutomationId="OrganizeCheck"/>
                     <Rectangle Style="{StaticResource Separator}"/>
+                    <CheckBox x:Name="AutoCopyCheck" Margin="16,11,16,11"
+                              Content="Al conectar el iPhone con la app abierta, copiar solo lo nuevo sin pulsar nada (necesita una primera copia hecha en esta carpeta)"
+                              AutomationProperties.AutomationId="AutoCopyCheck"/>
+                    <Rectangle Style="{StaticResource Separator}"/>
                     <CheckBox x:Name="JpgCheck" Margin="16,11,16,11"
                               Content="Guardar también una copia JPG de cada foto HEIC (en la carpeta «… (JPG)» junto a la de destino; los originales no se tocan)"
                               AutomationProperties.AutomationId="JpgCheck"/>

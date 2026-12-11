@@ -24,6 +24,9 @@ public sealed class PortableSettings
 
     public bool AllowSnapshotFallback { get; set; } = true;
 
+    /// <summary>Al conectar el iPhone, copiar solo lo nuevo sin pulsar nada (solo si ya hay una copia en la carpeta de destino).</summary>
+    public bool AutoCopy { get; set; }
+
     /// <summary>Guardar también una copia JPG de cada HEIC al copiar (desactivado por defecto).</summary>
     public bool AlsoJpg { get; set; }
 

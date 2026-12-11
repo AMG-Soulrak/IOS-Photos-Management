@@ -11,6 +11,7 @@ namespace IPhonePhotos.App;
 public partial class ShellWindow : Window
 {
     private readonly ActivityLog _log = new();
+    private readonly StartView _start = new();
     private readonly AlbumView _album;
     private readonly DuplicatesView _dups;
     private readonly PeopleView _people;
@@ -29,7 +30,9 @@ public partial class ShellWindow : Window
         AlbumsHost.Content = _album.AlbumsPanel;
         _album.AlbumPicked += () => NavAlbum.IsChecked = true; // elegir un álbum del submenú muestra la página Álbum
         _discard.FilesMoved += () => _ = ReloadAsync();
-        Host.Content = _album;
+        _start.CopyRequested += () => OnDownload(this, new RoutedEventArgs());
+        _start.ReviewCapturesRequested += () => NavDiscard.IsChecked = true;
+        Host.Content = _start;
         _folder = LibraryFolder();
         Loaded += async (_, _) => await ReloadAsync();
     }
@@ -52,6 +55,7 @@ public partial class ShellWindow : Window
     // Cada vez que el álbum relee la carpeta (también tras mover o descartar desde él), las otras páginas reciben los datos nuevos.
     private void OnAlbumLoaded()
     {
+        _start.SetLibrary(_folder, _album.Data);
         _dups.SetLibrary(_folder, _album.Data);
         _people.SetLibrary(_folder, _album.Data);
         _discard.SetLibrary(_folder, _album.Data);
@@ -60,7 +64,7 @@ public partial class ShellWindow : Window
     private void OnNavChanged(object sender, RoutedEventArgs e)
     {
         if (Host == null) return;
-        Host.Content = NavDups.IsChecked == true ? _dups : NavPeople.IsChecked == true ? _people : NavDiscard.IsChecked == true ? _discard : _album;
+        Host.Content = NavStart.IsChecked == true ? _start : NavDups.IsChecked == true ? _dups : NavPeople.IsChecked == true ? _people : NavDiscard.IsChecked == true ? _discard : _album;
     }
 
     private void OnChangeFolder(object sender, RoutedEventArgs e)

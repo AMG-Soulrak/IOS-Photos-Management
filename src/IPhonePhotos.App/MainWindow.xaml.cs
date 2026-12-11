@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         OrganizeCheck.IsChecked = _settings.OrganizeByDate;
         NewFolderCheck.IsChecked = _settings.UseNewFolder;
         JpgCheck.IsChecked = _settings.AlsoJpg;
+        AutoCopyCheck.IsChecked = _settings.AutoCopy;
         TechniqueCombo.SelectedIndex = _settings.Technique switch { "wpd" => 1, "afc" => 2, "backup" => 3, _ => 0 };
 
         UpdateDriverBanner();
@@ -87,6 +88,7 @@ public partial class MainWindow : Window
 
             // Solo se toca la lista si ha cambiado, para no molestar a quien está eligiendo.
             var same = found.Count == _devices.Count && found.Zip(_devices).All(p => p.First.Id == p.Second.Id);
+            var newlyPlugged = !same && found.Any(d => !d.IsSnapshot && !_devices.Any(o => o.IsSameDevice(d)));
             if (!same)
             {
                 _devices = found;
@@ -108,12 +110,26 @@ public partial class MainWindow : Window
             }
             if (!_busy && found.Count == 0) StatusText.Text = "Conecta el iPhone con el cable, desbloquéalo y pulsa «Confiar».";
             UpdateDriverBanner();
+            if (newlyPlugged && AutoCopyCheck.IsChecked == true && !_busy && AutoCopyAllowed()) _ = RunAutoCopyAsync();
         }
         finally
         {
             _refreshing = false;
             UpdateButtons();
         }
+    }
+
+    /// <summary>Solo se copia solo si en esa carpeta ya hubo una copia: así no se lanza una copia enorme por sorpresa.</summary>
+    private bool AutoCopyAllowed()
+    {
+        try { return CopyReport.HasPreviousCopy(Path.GetFullPath(DestBox.Text.Trim())); } catch { return false; }
+    }
+
+    private async Task RunAutoCopyAsync()
+    {
+        StatusText.Text = "iPhone conectado: copiando lo nuevo automáticamente…";
+        await RunDownloadAsync(null);
+        if (!IsActive) System.Media.SystemSounds.Asterisk.Play();
     }
 
     private async void OnRefresh(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
@@ -471,6 +487,7 @@ public partial class MainWindow : Window
         AdoptCombo.IsEnabled = !_busy;
         StopButton.IsEnabled = _busy && _cts != null;
         JpgCheck.IsEnabled = !_busy;
+        AutoCopyCheck.IsEnabled = !_busy;
         UpdateDownloadLabel();
     }
 
@@ -526,6 +543,7 @@ public partial class MainWindow : Window
         _settings.OrganizeByDate = OrganizeCheck.IsChecked == true;
         _settings.UseNewFolder = NewFolderCheck.IsChecked == true;
         _settings.AlsoJpg = JpgCheck.IsChecked == true;
+        _settings.AutoCopy = AutoCopyCheck.IsChecked == true;
         _settings.Save();
     }
 

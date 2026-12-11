@@ -98,8 +98,10 @@
                     </StackPanel>
                 </StackPanel>
 
+                <RadioButton x:Name="NavStart" Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="Inicio" GroupName="nav"
+                             IsChecked="True" Checked="OnNavChanged" AutomationProperties.AutomationId="NavStart"/>
                 <RadioButton x:Name="NavAlbum" Style="{StaticResource NavItem}" Tag="&#xE91B;" Content="Álbum" GroupName="nav"
-                             IsChecked="True" Checked="OnNavChanged" AutomationProperties.AutomationId="NavAlbum"/>
+                             Checked="OnNavChanged" AutomationProperties.AutomationId="NavAlbum"/>
                 <!-- Álbumes propios: submenú de «Álbum» (el panel lo aporta AlbumView) -->
                 <ContentControl x:Name="AlbumsHost" Margin="30,0,0,4"/>
                 <RadioButton x:Name="NavDups" Style="{StaticResource NavItem}" Tag="&#xE8C8;" Content="Fotos repetidas" GroupName="nav"
