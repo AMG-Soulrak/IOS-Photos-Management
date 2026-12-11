@@ -21,6 +21,7 @@ public class ShellTests : IClassFixture<AppFixture>
     public void Abre_en_Inicio_con_el_estado_de_la_biblioteca()
     {
         Assert.Equal("IOS Photos", _f.Main.Title);
+        ById("NavStart")!.Patterns.SelectionItem.Pattern.Select(); // otras pruebas comparten la ventana y pueden dejarla en otra página
         var stats = ById("StartStats");
         Assert.NotNull(stats);
         Assert.True(FlaUI.Core.Tools.Retry.WhileFalse(() => stats!.Name.Contains("6 fotos"), TimeSpan.FromSeconds(30)).Success,
